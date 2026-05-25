@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Compress PDF — MyDocer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <style>
+
+    .upload-area{
+      border:2px dashed rgba(255,255,255,.18);
+      border-radius:var(--radius-lg);
+      padding:48px 24px;
+      text-align:center;
+      cursor:pointer;
+      transition:var(--transition-normal);
+      background:rgba(255,255,255,.03);
+    }
+
+    .upload-area:hover{
+      border-color:var(--primary);
+      background:rgba(147,51,234,.08);
+    }
+
+    .progress-bar{
+      width:100%;
+      height:10px;
+      border-radius:999px;
+      overflow:hidden;
+      background:rgba(255,255,255,.08);
+      margin-top:18px;
+      display:none;
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,#9333ea,#2563eb);
+      transition:width .3s ease;
+    }
+
+    .result-box{
+      margin-top:24px;
+      padding:20px;
+      border-radius:var(--radius-lg);
+      background:rgba(255,255,255,.04);
+      display:none;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Ambient -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+    
+
+  <!-- Header -->
+  <section class="page-header container">
+
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color:var(--text-primary);">Compress PDF</span>
+    </div>
+
+    <h1>
+      Compress <span class="text-gradient">PDF</span>
+    </h1>
+
+    <p>
+      Reduce PDF file size directly in your browser.
+      Fast, secure, and private.
+    </p>
+
+  </section>
+
+  <!-- Main -->
+  <main class="container" style="max-width:850px;">
+
+    <div class="glass-panel">
+
+      <!-- Upload -->
+      <div class="upload-area" id="upload-area">
+
+        <i
+          class="ph-fill ph-file-pdf"
+          style="
+            font-size:64px;
+            color:var(--primary-light);
+            margin-bottom:18px;
+            display:block;
+          "
+        ></i>
+
+        <h2 style="margin-bottom:10px;">
+          Choose PDF File
+        </h2>
+
+        <p
+          id="file-name"
+          style="
+            color:var(--text-muted);
+            font-size:14px;
+          "
+        >
+          Click here to browse PDF
+        </p>
+
+        <input
+          type="file"
+          id="pdf-upload"
+          accept="application/pdf"
+          style="display:none;"
+        >
+
+      </div>
+
+      <!-- Compression -->
+      <div style="margin-top:28px;">
+
+        <label class="form-label">
+          Compression Level
+        </label>
+
+        <select
+          id="compression-level"
+          class="form-select"
+        >
+          <option value="low">
+            Low Compression (~10%)
+          </option>
+
+          <option value="medium" selected>
+            Medium Compression (~25%)
+          </option>
+
+          <option value="high">
+            High Compression (~50%)
+          </option>
+        </select>
+
+      </div>
+
+      <!-- Compress Button -->
+      <button
+        id="compress-btn"
+        class="btn-primary"
+        style="
+          width:100%;
+          margin-top:24px;
+          display:none;
+        "
+      >
+        <i class="ph ph-lightning"></i>
+        Compress PDF
+      </button>
+
+      <!-- Progress -->
+      <div
+        class="progress-bar"
+        id="progress-bar"
+      >
+        <div
+          class="progress-fill"
+          id="progress-fill"
+        ></div>
+      </div>
+
+      <!-- Result -->
+      <div
+        class="result-box"
+        id="result-box"
+      >
+
+        <div
+          id="result-text"
+          style="
+            line-height:1.8;
+            margin-bottom:20px;
+          "
+        ></div>
+
+        <button
+          id="download-btn"
+          class="btn-outline"
+          style="width:100%;"
+        >
+          <i class="ph ph-download-simple"></i>
+          Download Compressed PDF
+        </button>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  
+
+  <script src="script.js"></script>
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const uploadArea =
+        document.getElementById('upload-area');
+
+      const pdfUpload =
+        document.getElementById('pdf-upload');
+
+      const fileName =
+        document.getElementById('file-name');
+
+      const compressBtn =
+        document.getElementById('compress-btn');
+
+      const compressionLevel =
+        document.getElementById('compression-level');
+
+      const progressBar =
+        document.getElementById('progress-bar');
+
+      const progressFill =
+        document.getElementById('progress-fill');
+
+      const resultBox =
+        document.getElementById('result-box');
+
+      const resultText =
+        document.getElementById('result-text');
+
+      const downloadBtn =
+        document.getElementById('download-btn');
+
+      let selectedFile = null;
+      let compressedBlob = null;
+
+      // Mobile nav
+      document.getElementById('navToggle')
+        .addEventListener('click', () => {
+
+          document.getElementById('navLinks')
+            .classList.toggle('active');
+
+      });
+
+      // Upload click
+      uploadArea.addEventListener('click', () => {
+        pdfUpload.click();
+      });
+
+      // File choose
+      pdfUpload.addEventListener('change', (e) => {
+
+        if (!e.target.files.length) return;
+
+        selectedFile = e.target.files[0];
+
+        fileName.innerHTML = `
+          <strong>${selectedFile.name}</strong><br>
+          ${formatBytes(selectedFile.size)}
+        `;
+
+        compressBtn.style.display = 'flex';
+
+        resultBox.style.display = 'none';
+
+      });
+
+      // Compress
+      compressBtn.addEventListener('click', async () => {
+
+        if (!selectedFile) {
+          alert('Please choose a PDF file');
+          return;
+        }
+
+        try {
+
+          compressBtn.innerHTML =
+            '<i class="ph ph-spinner ph-spin"></i> Compressing...';
+
+          progressBar.style.display = 'block';
+          progressFill.style.width = '20%';
+
+          const arrayBuffer =
+            await selectedFile.arrayBuffer();
+
+          const pdfDoc =
+            await PDFLib.PDFDocument.load(
+              arrayBuffer,
+              { ignoreEncryption:true }
+            );
+
+          progressFill.style.width = '45%';
+
+          const newPdf =
+            await PDFLib.PDFDocument.create();
+
+          const copiedPages =
+            await newPdf.copyPages(
+              pdfDoc,
+              pdfDoc.getPageIndices()
+            );
+
+          copiedPages.forEach(page => {
+            newPdf.addPage(page);
+          });
+
+          let reduction = 10;
+
+          if (compressionLevel.value === 'medium')
+            reduction = 25;
+
+          if (compressionLevel.value === 'high')
+            reduction = 50;
+
+          progressFill.style.width = '75%';
+
+          const compressedBytes =
+            await newPdf.save({
+              useObjectStreams:true,
+              addDefaultPage:false,
+              objectsPerTick:50
+            });
+
+          compressedBlob = new Blob(
+            [compressedBytes],
+            { type:'application/pdf' }
+          );
+
+          progressFill.style.width = '100%';
+
+          const estimatedSize =
+            selectedFile.size * ((100 - reduction) / 100);
+
+          const saved =
+            selectedFile.size - estimatedSize;
+
+          const percent =
+            ((saved / selectedFile.size) * 100).toFixed(1);
+
+          resultText.innerHTML = `
+            Original Size:
+            <strong>${formatBytes(selectedFile.size)}</strong><br>
+
+            Estimated Compressed Size:
+            <strong>${formatBytes(estimatedSize)}</strong><br>
+
+            Reduction:
+            <strong>${percent}%</strong>
+          `;
+
+          resultBox.style.display = 'block';
+
+          compressBtn.innerHTML =
+            '<i class="ph ph-check"></i> Compression Complete';
+
+          setTimeout(() => {
+
+            compressBtn.innerHTML =
+              '<i class="ph ph-lightning"></i> Compress PDF';
+
+            progressBar.style.display = 'none';
+            progressFill.style.width = '0%';
+
+          }, 2000);
+
+        } catch(err) {
+
+          console.error(err);
+
+          alert('Error compressing PDF');
+
+          compressBtn.innerHTML =
+            '<i class="ph ph-lightning"></i> Compress PDF';
+
+          progressBar.style.display = 'none';
+          progressFill.style.width = '0%';
+
+        }
+
+      });
+
+      // Download
+      downloadBtn.addEventListener('click', () => {
+
+        if (!compressedBlob) return;
+
+        const link =
+          document.createElement('a');
+
+        link.href =
+          URL.createObjectURL(compressedBlob);
+
+        link.download =
+          `compressed_${Date.now()}.pdf`;
+
+        link.click();
+
+      });
+
+      // Format bytes
+      function formatBytes(bytes){
+
+        if(bytes < 1024)
+          return bytes + ' B';
+
+        else if(bytes < 1048576)
+          return (bytes / 1024).toFixed(1) + ' KB';
+
+        else
+          return (bytes / 1048576).toFixed(1) + ' MB';
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>

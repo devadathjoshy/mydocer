@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Tools - MyDocer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    
+
+  <section class="hero container" style="padding-bottom: 40px;">
+    <h1>Powerful <span class="text-gradient">PDF</span> Toolkit</h1>
+    <p>Everything you need to manipulate, convert, and secure your PDF documents securely in your browser.</p>
+  </section>
+
+  <main class="container tools-section" style="padding-top: 0;">
+    <div class="grid">
+      <!-- Card 1 -->
+      <div class="glass-card">
+        <div class="card-icon"><i class="ph ph-unite"></i></div>
+        <h3 class="card-title">Merge PDF</h3>
+        <p class="card-desc">Combine multiple PDF files into one single document seamlessly.</p>
+        <a href="merge-pdf.html" class="btn-outline card-btn">Open Tool</a>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="glass-card">
+        <div class="card-icon"><i class="ph ph-scissors"></i></div>
+        <h3 class="card-title">Split PDF</h3>
+        <p class="card-desc">Extract pages or split your PDF into multiple smaller files.</p>
+        <a href="split-pdf.html" class="btn-outline card-btn">Open Tool</a>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="glass-card">
+        <div class="card-icon"><i class="ph ph-file-archive"></i></div>
+        <h3 class="card-title">Compress PDF</h3>
+        <p class="card-desc">Reduce the file size of your PDFs without losing quality.</p>
+        <a href="#" class="btn-outline card-btn" onclick="alert('Client-side compression is experimental and complex. Try printing to PDF.')">Open Tool</a>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="glass-card">
+        <div class="card-icon"><i class="ph ph-images"></i></div>
+        <h3 class="card-title">Image to PDF</h3>
+        <p class="card-desc">Convert JPG, PNG, and other images to a single PDF document.</p>
+        <a href="image-to-pdf.html" class="btn-outline card-btn">Open Tool</a>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="glass-card">
+        <div class="card-icon"><i class="ph ph-drop"></i></div>
+        <h3 class="card-title">Add Watermark</h3>
+        <p class="card-desc">Stamp your PDFs with custom text or logo watermarks for security.</p>
+        <a href="watermark-pdf.html" class="btn-primary card-btn">Open Tool</a>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="glass-card">
+        <div class="card-icon"><i class="ph ph-arrows-clockwise"></i></div>
+        <h3 class="card-title">Rotate PDF</h3>
+        <p class="card-desc">Rotate individual pages or entire PDF documents easily.</p>
+        <a href="rotate-pdf.html" class="btn-outline card-btn">Open Tool</a>
+      </div>
+    </div>
+  </main>
+
+    
+
+  <script src="script.js"></script>
+</body>
+</html>

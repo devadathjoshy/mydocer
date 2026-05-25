@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Resizer — MyDocer</title>
+  <meta name="description" content="Resize your JPEG, PNG, and WebP images locally. Pixel-perfect scaling with customizable dimensions. 100% private.">
+  
+  <!-- Google Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient Background Orbs -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  
+
+  <!-- Page Header -->
+    
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <div class="tool-layout">
+      
+      <!-- Controls -->
+      <div class="tool-controls flex flex-col gap-6">
+        <h3 class="flex items-center gap-2"><i class="ph-bold ph-crop" style="color: var(--primary-light);"></i> Image Upload</h3>
+        
+        <!-- Drag & Drop Zone -->
+        <div class="upload-zone" id="upload-zone">
+          <i class="ph ph-cloud-arrow-up upload-zone-icon"></i>
+          <p class="upload-zone-text">Drag and drop your image here, or click to browse</p>
+          <p class="upload-zone-hint">Supports PNG, JPG, JPEG, and WebP (Max 25MB)</p>
+          <input type="file" id="image-input" accept="image/png, image/jpeg, image/webp" style="display:none;">
+        </div>
+
+        <!-- Controls (Hidden until file uploaded) -->
+        <div id="resizer-options" class="flex flex-col gap-5 hidden">
+          <div class="divider" style="margin: 0;"></div>
+          
+          <h4 class="font-semibold text-gradient">Resize Settings</h4>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Width (Pixels)</label>
+              <input type="number" id="resize-width" class="form-input" placeholder="1920">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Height (Pixels)</label>
+              <input type="number" id="resize-height" class="form-input" placeholder="1080">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-check">
+              <input type="checkbox" id="aspect-lock" checked>
+              <span>Lock Aspect Ratio (Maintain Proportions)</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Percentage Presets</label>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button class="btn btn-sm btn-ghost preset-btn" data-scale="0.25">25%</button>
+              <button class="btn btn-sm btn-ghost preset-btn" data-scale="0.50">50%</button>
+              <button class="btn btn-sm btn-ghost preset-btn" data-scale="0.75">75%</button>
+              <button class="btn btn-sm btn-ghost preset-btn" data-scale="1.00">100%</button>
+              <button class="btn btn-sm btn-ghost preset-btn" data-scale="1.50">150%</button>
+              <button class="btn btn-sm btn-ghost preset-btn" data-scale="2.00">200%</button>
+            </div>
+          </div>
+
+          <div class="divider" style="margin: 0;"></div>
+
+          <!-- Dimension Summary Card -->
+          <div class="file-info" style="padding: 16px; background: rgba(255,255,255,0.01);">
+            <div class="file-info-icon"><i class="ph-bold ph-arrows-out-cardinal"></i></div>
+            <div class="file-info-details">
+              <div class="file-info-name" id="resolution-summary">Original: 0 x 0 px</div>
+              <div class="file-info-meta" id="target-summary">Target: 0 x 0 px</div>
+            </div>
+          </div>
+
+          <button id="download-btn" class="btn-primary w-full">
+            <i class="ph-bold ph-download-simple"></i> Resize &amp; Download Image
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Area -->
+      <div class="tool-preview flex-col" style="justify-content: flex-start; align-items: stretch; gap: 24px;">
+        <h3 class="flex items-center gap-2"><i class="ph-bold ph-eye" style="color: var(--primary-light);"></i> Image Preview</h3>
+        
+        <div class="glass-panel flex items-center justify-center" style="flex: 1; min-height: 400px; background: rgba(0,0,0,0.4); padding: 16px; border-radius: var(--radius-xl); overflow: hidden; position: relative;">
+          
+          <!-- Placeholder -->
+          <div class="tool-preview-placeholder" id="preview-placeholder">
+            <i class="ph ph-image-square"></i>
+            <p>Upload an image to see the scaled result.</p>
+          </div>
+
+          <!-- Live Image Canvas Preview -->
+          <div id="preview-container" class="hidden w-full h-full flex items-center justify-center">
+            <img id="preview-img" style="max-width: 100%; max-height: 400px; object-fit: contain; border-radius: var(--radius-md); border: 1px dashed rgba(255,255,255,0.08);">
+          </div>
+          
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const uploadZone = document.getElementById('upload-zone');
+      const imageInput = document.getElementById('image-input');
+      const resizerOptions = document.getElementById('resizer-options');
+      
+      const resizeWidth = document.getElementById('resize-width');
+      const resizeHeight = document.getElementById('resize-height');
+      const aspectLock = document.getElementById('aspect-lock');
+      
+      const resolutionSummary = document.getElementById('resolution-summary');
+      const targetSummary = document.getElementById('target-summary');
+      
+      const previewPlaceholder = document.getElementById('preview-placeholder');
+      const previewContainer = document.getElementById('preview-container');
+      const previewImg = document.getElementById('preview-img');
+      
+      const downloadBtn = document.getElementById('download-btn');
+
+      let originalFile = null;
+      let originalImageObj = new Image();
+      let originalAspectRatio = 1;
+      let isUpdating = false;
+
+      // Click to browse
+      uploadZone.addEventListener('click', () => imageInput.click());
+
+      // Drag and drop events
+      uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('drag-over');
+      });
+
+      uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('drag-over');
+      });
+
+      uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length > 0) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      imageInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      function handleFile(file) {
+        if (!file.type.match('image.*')) {
+          showToast('Invalid file format. Please upload an image.', 'error');
+          return;
+        }
+        
+        originalFile = file;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          originalImageObj.src = e.target.result;
+          originalImageObj.onload = () => {
+            const w = originalImageObj.naturalWidth;
+            const h = originalImageObj.naturalHeight;
+            originalAspectRatio = w / h;
+
+            isUpdating = true;
+            resizeWidth.value = w;
+            resizeHeight.value = h;
+            isUpdating = false;
+
+            resolutionSummary.textContent = `Original: ${w} x ${h} px (${formatFileSize(file.size)})`;
+            updateSummaries();
+
+            resizerOptions.classList.remove('hidden');
+            previewPlaceholder.classList.add('hidden');
+            previewContainer.classList.remove('hidden');
+            
+            updatePreview();
+          };
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Live Width Event
+      resizeWidth.addEventListener('input', () => {
+        if (isUpdating || !originalFile) return;
+        
+        if (aspectLock.checked) {
+          isUpdating = true;
+          const w = parseInt(resizeWidth.value) || 0;
+          resizeHeight.value = Math.round(w / originalAspectRatio) || '';
+          isUpdating = false;
+        }
+        updateSummaries();
+        updatePreview();
+      });
+
+      // Live Height Event
+      resizeHeight.addEventListener('input', () => {
+        if (isUpdating || !originalFile) return;
+        
+        if (aspectLock.checked) {
+          isUpdating = true;
+          const h = parseInt(resizeHeight.value) || 0;
+          resizeWidth.value = Math.round(h * originalAspectRatio) || '';
+          isUpdating = false;
+        }
+        updateSummaries();
+        updatePreview();
+      });
+
+      // Preset buttons
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!originalFile) return;
+          const scale = parseFloat(btn.dataset.scale);
+          
+          isUpdating = true;
+          resizeWidth.value = Math.round(originalImageObj.naturalWidth * scale);
+          resizeHeight.value = Math.round(originalImageObj.naturalHeight * scale);
+          isUpdating = false;
+          
+          updateSummaries();
+          updatePreview();
+          showToast(`Scaled to ${scale * 100}%`, 'info');
+        });
+      });
+
+      function updateSummaries() {
+        const w = resizeWidth.value || 0;
+        const h = resizeHeight.value || 0;
+        targetSummary.textContent = `Target: ${w} x ${h} px`;
+      }
+
+      let renderTimeout = null;
+      function updatePreview() {
+        if (renderTimeout) clearTimeout(renderTimeout);
+        renderTimeout = setTimeout(() => {
+          if (!originalFile) return;
+          
+          const w = parseInt(resizeWidth.value) || originalImageObj.naturalWidth;
+          const h = parseInt(resizeHeight.value) || originalImageObj.naturalHeight;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+
+          const ctx = canvas.getContext('2d');
+          
+          // Use high quality bicubic interpolation settings
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          
+          ctx.drawImage(originalImageObj, 0, 0, w, h);
+          previewImg.src = canvas.toDataURL(originalFile.type);
+        }, 150);
+      }
+
+      // Download Action
+      downloadBtn.addEventListener('click', () => {
+        if (!originalFile) return;
+
+        const w = parseInt(resizeWidth.value) || originalImageObj.naturalWidth;
+        const h = parseInt(resizeHeight.value) || originalImageObj.naturalHeight;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(originalImageObj, 0, 0, w, h);
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          
+          const baseName = originalFile.name.substring(0, originalFile.name.lastIndexOf('.'));
+          const ext = originalFile.name.split('.').pop();
+          
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = `${baseName}_resized_${w}x${h}.${ext}`;
+          link.click();
+          showToast(`Image resized successfully!`, 'success');
+        }, originalFile.type);
+      });
+
+    });
+  </script>
+</body>
+</html>

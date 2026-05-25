@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Invoice Generator — MyDocer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient Background -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+    
+
+  <!-- Header -->
+  <section class="page-header container">
+
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color: var(--text-primary);">Invoice Generator</span>
+    </div>
+
+    <h1>
+      Professional <span class="text-gradient">Invoice</span> Generator
+    </h1>
+
+    <p>
+      Create clean modern invoices with automatic calculations,
+      live preview, printing, and PDF saving support.
+    </p>
+
+  </section>
+
+  <!-- Main -->
+  <main class="container">
+
+    <div class="tool-layout">
+
+      <!-- Controls -->
+      <div class="tool-controls">
+
+        <h3 class="flex items-center gap-2 mb-4">
+          <i class="ph-bold ph-file-text" style="color: var(--primary-light);"></i>
+          Invoice Details
+        </h3>
+
+        <!-- Company -->
+        <div class="form-group">
+          <label class="form-label">Your Company</label>
+          <input type="text" id="company-name" class="form-input" value="MyDocer Studio">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Company Address</label>
+          <textarea id="company-address" class="form-textarea">Kerala, India
+support@mydocer.com
++91 9876543210</textarea>
+        </div>
+
+        <!-- Client -->
+        <div class="divider"></div>
+
+        <div class="form-group">
+          <label class="form-label">Bill To</label>
+          <input type="text" id="client-name" class="form-input" value="John Doe">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Client Address</label>
+          <textarea id="client-address" class="form-textarea">New York, USA
+john@example.com</textarea>
+        </div>
+
+        <!-- Invoice Meta -->
+        <div class="divider"></div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label class="form-label">Invoice Number</label>
+            <input type="text" id="invoice-number" class="form-input" value="INV-2026-001">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Invoice Date</label>
+            <input type="date" id="invoice-date" class="form-input">
+          </div>
+
+        </div>
+
+        <!-- Items -->
+        <div class="divider"></div>
+
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="section-title" style="font-size:18px;">Items</h3>
+
+          <button id="add-item-btn" class="btn-primary btn-sm">
+            <i class="ph ph-plus"></i>
+            Add Item
+          </button>
+        </div>
+
+        <div style="overflow:auto;">
+          <table class="data-table" id="items-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th></th>
+              </tr>
+            </thead>
+
+            <tbody id="items-body">
+
+              <tr>
+                <td>
+                  <input type="text" class="item-name" value="UI Design Service">
+                </td>
+
+                <td>
+                  <input type="number" class="item-qty" value="1">
+                </td>
+
+                <td>
+                  <input type="number" class="item-price" value="500">
+                </td>
+
+                <td>
+                  <button class="btn-danger btn-icon btn-sm remove-item">
+                    <i class="ph ph-trash"></i>
+                  </button>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Discount -->
+<div class="divider"></div>
+
+<div class="form-row">
+
+  <div class="form-group">
+    <label class="form-label">Discount Type</label>
+
+    <select id="discount-type" class="form-select">
+      <option value="none">No Discount</option>
+      <option value="percent">Percentage (%)</option>
+      <option value="fixed">Fixed Amount</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Discount Value</label>
+
+    <input
+      type="number"
+      id="discount-value"
+      class="form-input"
+      value="0"
+    >
+  </div>
+
+</div>
+
+        <!-- Tax -->
+        <div class="divider"></div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label class="form-label">Tax (%)</label>
+            <input type="number" id="tax" class="form-input" value="18">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Currency</label>
+            <select id="currency" class="form-select">
+              <option value="$">USD ($)</option>
+              <option value="₹">INR (₹)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea id="notes" class="form-textarea">Thank you for your business.</textarea>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-3 mt-4 flex-wrap">
+
+          <button id="print-btn" class="btn-primary flex-1">
+            <i class="ph-bold ph-printer"></i>
+            Print Invoice
+          </button>
+
+          <button id="download-btn" class="btn-outline flex-1">
+            <i class="ph-bold ph-download-simple"></i>
+            Save PDF
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Preview -->
+      <div class="tool-preview" style="padding: 0; background: transparent; border: none;">
+
+        <div
+          id="invoice-preview"
+          style="
+            width: 100%;
+            background: white;
+            color: #111827;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+          "
+        >
+
+          <!-- Top -->
+          <div
+            style="
+              background: linear-gradient(135deg,#9333ea,#2563eb);
+              padding: 40px;
+              color: white;
+            "
+          >
+
+            <div class="flex justify-between items-start flex-wrap gap-4">
+
+              <div>
+                <h1 id="preview-company" style="font-size: 36px; font-weight: 800; margin-bottom: 12px;">
+                  MyDocer Studio
+                </h1>
+
+                <div id="preview-company-address" style="opacity: .9; white-space: pre-line; line-height: 1.7;"></div>
+              </div>
+
+              <div style="text-align:right;">
+                <div style="font-size: 42px; font-weight: 800; letter-spacing: -2px;">
+                  INVOICE
+                </div>
+
+                <div style="margin-top:12px; opacity:.9;">
+                  <div>
+                    <strong>No:</strong>
+                    <span id="preview-invoice-number"></span>
+                  </div>
+
+                  <div>
+                    <strong>Date:</strong>
+                    <span id="preview-date"></span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Content -->
+          <div style="padding: 40px;">
+
+            <!-- Client -->
+            <div class="flex justify-between flex-wrap gap-4 mb-8">
+
+              <div>
+                <div style="font-size:13px; color:#6b7280; margin-bottom:6px; font-weight:600;">
+                  BILL TO
+                </div>
+
+                <div id="preview-client-name" style="font-size:22px; font-weight:700;"></div>
+
+                <div id="preview-client-address" style="white-space: pre-line; margin-top:10px; color:#4b5563; line-height:1.7;"></div>
+              </div>
+
+            </div>
+
+            <!-- Table -->
+            <div style="overflow:auto;">
+
+              <table style="width:100%; border-collapse: collapse;">
+
+                <thead>
+                  <tr style="background:#d8d8d8;">
+                    <th style="padding:16px; text-align:left; font-size:13px;">Description</th>
+                    <th style="padding:16px; text-align:center; font-size:13px;">Qty</th>
+                    <th style="padding:16px; text-align:right; font-size:13px;">Price</th>
+                    <th style="padding:16px; text-align:right; font-size:13px;">Total</th>
+                  </tr>
+                </thead>
+
+                <tbody id="preview-items"></tbody>
+
+              </table>
+
+            </div>
+
+            <!-- Totals -->
+            <div class="flex justify-end mt-8">
+
+              <div style="width:100%; max-width:340px;">
+
+                <div class="flex justify-between mb-3">
+                  <span style="color:#6b7280;">Subtotal</span>
+                  <strong id="preview-subtotal"></strong>
+                </div>
+
+                <div class="flex justify-between mb-3">
+                  <span style="color:#6b7280;">Tax</span>
+                  <strong id="preview-tax"></strong>
+                </div>
+
+                <div
+                  class="flex justify-between"
+                  style="
+                    margin-top:18px;
+                    padding-top:18px;
+                    border-top:2px solid #e5e7eb;
+                    font-size:24px;
+                    font-weight:800;
+                  "
+                >
+                  <span>Total</span>
+                  <span id="preview-total"></span>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- Notes -->
+            <div style="margin-top:50px; border-top:1px solid #e5e7eb; padding-top:24px;">
+
+              <div style="font-size:13px; color:#6b7280; margin-bottom:10px; font-weight:600;">
+                NOTES
+              </div>
+
+              <div id="preview-notes" style="color:#4b5563; line-height:1.8;"></div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const invoiceDate = document.getElementById('invoice-date');
+      invoiceDate.valueAsDate = new Date();
+
+      const inputs = [
+        'company-name',
+        'company-address',
+        'client-name',
+        'client-address',
+        'invoice-number',
+        'invoice-date',
+        'tax',
+        'discount-type',
+        'discount-value',
+        'currency',
+        'notes'
+      ];
+
+      const preview = document.getElementById('invoice-preview');
+      const itemsBody = document.getElementById('items-body');
+
+      function updateInvoice() {
+
+        const currency = document.getElementById('currency').value;
+
+        document.getElementById('preview-company').textContent =
+          document.getElementById('company-name').value;
+
+        document.getElementById('preview-company-address').textContent =
+          document.getElementById('company-address').value;
+
+        document.getElementById('preview-client-name').textContent =
+          document.getElementById('client-name').value;
+
+        document.getElementById('preview-client-address').textContent =
+          document.getElementById('client-address').value;
+
+        document.getElementById('preview-invoice-number').textContent =
+          document.getElementById('invoice-number').value;
+
+        document.getElementById('preview-date').textContent =
+          document.getElementById('invoice-date').value;
+
+        document.getElementById('preview-notes').textContent =
+          document.getElementById('notes').value;
+
+        // Items
+        let subtotal = 0;
+
+        const previewItems = document.getElementById('preview-items');
+        previewItems.innerHTML = '';
+
+        document.querySelectorAll('#items-body tr').forEach(row => {
+
+          const name = row.querySelector('.item-name').value;
+          const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+          const price = parseFloat(row.querySelector('.item-price').value) || 0;
+
+          const total = qty * price;
+          subtotal += total;
+
+          previewItems.innerHTML += `
+            <tr>
+              <td style="padding:18px 16px; border-bottom:1px solid #e5e7eb;">
+                ${name}
+              </td>
+
+              <td style="padding:18px 16px; border-bottom:1px solid #e5e7eb; text-align:center;">
+                ${qty}
+              </td>
+
+              <td style="padding:18px 16px; border-bottom:1px solid #e5e7eb; text-align:right;">
+                ${currency}${price.toFixed(2)}
+              </td>
+
+              <td style="padding:18px 16px; border-bottom:1px solid #e5e7eb; text-align:right; font-weight:700;">
+                ${currency}${total.toFixed(2)}
+              </td>
+            </tr>
+          `;
+
+        });
+
+        const discountType = document.getElementById('discount-type').value;
+const discountValue = parseFloat(document.getElementById('discount-value').value) || 0;
+
+let discountAmount = 0;
+
+if (discountType === 'percent') {
+  discountAmount = subtotal * (discountValue / 100);
+}
+else if (discountType === 'fixed') {
+  discountAmount = discountValue;
+}
+
+if (discountAmount > subtotal) {
+  discountAmount = subtotal;
+}
+
+const discountedSubtotal = subtotal - discountAmount;
+
+const taxPercent = parseFloat(document.getElementById('tax').value) || 0;
+const taxAmount = discountedSubtotal * (taxPercent / 100);
+
+const grandTotal = discountedSubtotal + taxAmount;
+
+document.getElementById('preview-subtotal').textContent =
+  `${currency}${subtotal.toFixed(2)}`;
+
+document.getElementById('preview-tax').innerHTML = `
+  <div style="text-align:right;">
+    <div style="color:#ef4444; font-size:14px; margin-bottom:4px;">
+      - ${currency}${discountAmount.toFixed(2)} Discount
+    </div>
+
+    <div>
+      ${currency}${taxAmount.toFixed(2)} (${taxPercent}%)
+    </div>
+  </div>
+`;
+
+document.getElementById('preview-total').textContent =
+  `${currency}${grandTotal.toFixed(2)}`;
+
+      }
+
+      // Inputs
+      inputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', updateInvoice);
+      });
+
+      // Add Item
+      document.getElementById('add-item-btn').addEventListener('click', () => {
+
+        const row = document.createElement('tr');
+
+        row.innerHTML = `
+          <td>
+            <input type="text" class="item-name" value="New Service">
+          </td>
+
+          <td>
+            <input type="number" class="item-qty" value="1">
+          </td>
+
+          <td>
+            <input type="number" class="item-price" value="100">
+          </td>
+
+          <td>
+            <button class="btn-danger btn-icon btn-sm remove-item">
+              <i class="ph ph-trash"></i>
+            </button>
+          </td>
+        `;
+
+        itemsBody.appendChild(row);
+
+        attachRowEvents();
+        updateInvoice();
+
+      });
+
+      function attachRowEvents() {
+
+        document.querySelectorAll('.item-name, .item-qty, .item-price').forEach(el => {
+          el.removeEventListener('input', updateInvoice);
+          el.addEventListener('input', updateInvoice);
+        });
+
+        document.querySelectorAll('.remove-item').forEach(btn => {
+
+          btn.onclick = () => {
+            btn.closest('tr').remove();
+            updateInvoice();
+          };
+
+        });
+
+      }
+
+      attachRowEvents();
+
+      // Print
+      document.getElementById('print-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Save PDF
+      document.getElementById('download-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Mobile nav
+      
+
+      // Initial
+      updateInvoice();
+
+    });
+
+  </script>
+
+  <!-- Print Style -->
+  <style>
+
+    @media print {
+
+      body {
+        background: white !important;
+      }
+
+      .navbar,
+      .footer,
+      .tool-controls,
+      .page-header,
+      .ambient {
+        display: none !important;
+      }
+
+      .tool-layout {
+        grid-template-columns: 1fr !important;
+      }
+
+      .tool-preview {
+        padding: 0 !important;
+      }
+
+      #invoice-preview {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+      }
+
+      main.container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+    }
+
+  </style>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Image to PDF — MyDocer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <style>
+
+    .upload-area{
+      border:2px dashed rgba(255,255,255,.18);
+      border-radius:var(--radius-lg);
+      padding:48px 24px;
+      text-align:center;
+      cursor:pointer;
+      transition:var(--transition-normal);
+      background:rgba(255,255,255,.03);
+      margin-bottom:24px;
+    }
+
+    .upload-area:hover{
+      border-color:var(--primary);
+      background:rgba(147,51,234,.08);
+    }
+
+    .image-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+      gap:18px;
+      margin-top:24px;
+    }
+
+    .image-card{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .img-preview{
+      width:100%;
+      height:160px;
+      object-fit:cover;
+      display:block;
+    }
+
+    .img-name{
+      padding:12px;
+      font-size:12px;
+      color:var(--text-muted);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .remove-btn{
+      position:absolute;
+      top:10px;
+      right:10px;
+      width:32px;
+      height:32px;
+      border:none;
+      border-radius:50%;
+      background:rgba(0,0,0,.55);
+      color:white;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .remove-btn:hover{
+      background:#ef4444;
+    }
+
+  </style>
+
+</head>
+<body>
+
+  <!-- Ambient -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+    
+
+  <!-- Header -->
+  <section class="page-header container">
+
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color:var(--text-primary);">
+        Image to PDF
+      </span>
+    </div>
+
+    <h1>
+      Image to <span class="text-gradient">PDF</span>
+    </h1>
+
+    <p>
+      Convert JPG and PNG images into a clean professional PDF with proper margins and borders.
+    </p>
+
+  </section>
+
+  <!-- Main -->
+  <main class="container" style="max-width:950px;">
+
+    <div class="glass-panel">
+
+      <!-- Upload -->
+      <div class="upload-area" id="upload-area">
+
+        <i
+          class="ph-fill ph-images"
+          style="
+            font-size:64px;
+            color:var(--primary-light);
+            margin-bottom:18px;
+            display:block;
+          "
+        ></i>
+
+        <h2 style="margin-bottom:10px;">
+          Select Images
+        </h2>
+
+        <p style="color:var(--text-muted); font-size:14px;">
+          Upload JPG or PNG files
+        </p>
+
+        <input
+          type="file"
+          id="img-upload"
+          accept="image/jpeg,image/png"
+          multiple
+          style="display:none;"
+        >
+
+      </div>
+
+      <!-- Grid -->
+      <div
+        class="image-grid"
+        id="image-grid"
+      ></div>
+
+      <!-- Convert -->
+      <button
+        id="convert-btn"
+        class="btn-primary"
+        style="
+          width:100%;
+          margin-top:28px;
+          display:none;
+        "
+      >
+        <i class="ph ph-file-pdf"></i>
+        Convert to PDF
+      </button>
+
+    </div>
+
+  </main>
+
+  
+
+  <script src="script.js"></script>
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const uploadArea =
+        document.getElementById('upload-area');
+
+      const imgUpload =
+        document.getElementById('img-upload');
+
+      const imageGrid =
+        document.getElementById('image-grid');
+
+      const convertBtn =
+        document.getElementById('convert-btn');
+
+      let selectedFiles = [];
+
+      // Mobile nav
+      document.getElementById('navToggle')
+        .addEventListener('click', () => {
+
+          document.getElementById('navLinks')
+            .classList.toggle('active');
+
+      });
+
+      // Upload click
+      uploadArea.addEventListener('click', () => {
+        imgUpload.click();
+      });
+
+      // Select images
+      imgUpload.addEventListener('change', (e) => {
+
+        if(!e.target.files.length) return;
+
+        selectedFiles = [
+          ...selectedFiles,
+          ...Array.from(e.target.files)
+        ];
+
+        renderImages();
+
+      });
+
+      // Render previews
+      function renderImages(){
+
+        imageGrid.innerHTML = '';
+
+        selectedFiles.forEach((file,index) => {
+
+          const reader = new FileReader();
+
+          reader.onload = (e) => {
+
+            imageGrid.innerHTML += `
+              <div class="image-card">
+
+                <img
+                  src="${e.target.result}"
+                  class="img-preview"
+                >
+
+                <button
+                  class="remove-btn"
+                  onclick="removeImage(${index})"
+                >
+                  <i class="ph ph-x"></i>
+                </button>
+
+                <div class="img-name">
+                  ${file.name}
+                </div>
+
+              </div>
+            `;
+
+          };
+
+          reader.readAsDataURL(file);
+
+        });
+
+        convertBtn.style.display =
+          selectedFiles.length
+            ? 'flex'
+            : 'none';
+
+      }
+
+      // Remove image
+      window.removeImage = (index) => {
+
+        selectedFiles.splice(index,1);
+
+        renderImages();
+
+      };
+
+      // Convert
+      convertBtn.addEventListener('click', async () => {
+
+        if(!selectedFiles.length){
+          alert('Please select images');
+          return;
+        }
+
+        try {
+
+          convertBtn.innerHTML =
+            '<i class="ph ph-spinner ph-spin"></i> Creating PDF...';
+
+          const pdfDoc =
+            await PDFLib.PDFDocument.create();
+
+          // A4
+          const pageWidth = 595;
+          const pageHeight = 842;
+
+          const margin = 35;
+
+          for(const file of selectedFiles){
+
+            const bytes =
+              await file.arrayBuffer();
+
+            let image;
+
+            if(file.type === 'image/png'){
+
+              image =
+                await pdfDoc.embedPng(bytes);
+
+            } else {
+
+              image =
+                await pdfDoc.embedJpg(bytes);
+
+            }
+
+            const page =
+              pdfDoc.addPage([
+                pageWidth,
+                pageHeight
+              ]);
+
+            // White background
+            page.drawRectangle({
+              x:0,
+              y:0,
+              width:pageWidth,
+              height:pageHeight,
+              color:PDFLib.rgb(1,1,1)
+            });
+
+            // Border
+            page.drawRectangle({
+              x:20,
+              y:20,
+              width:pageWidth - 40,
+              height:pageHeight - 40,
+              borderWidth:2,
+              borderColor:PDFLib.rgb(.85,.85,.85)
+            });
+
+            const maxWidth =
+              pageWidth - margin * 2;
+
+            const maxHeight =
+              pageHeight - margin * 2;
+
+            let imgWidth = image.width;
+            let imgHeight = image.height;
+
+            const scale = Math.min(
+              maxWidth / imgWidth,
+              maxHeight / imgHeight
+            );
+
+            imgWidth *= scale;
+            imgHeight *= scale;
+
+            const x =
+              (pageWidth - imgWidth) / 2;
+
+            const y =
+              (pageHeight - imgHeight) / 2;
+
+            page.drawImage(image,{
+              x,
+              y,
+              width:imgWidth,
+              height:imgHeight
+            });
+
+          }
+
+          const pdfBytes =
+            await pdfDoc.save();
+
+          const blob = new Blob(
+            [pdfBytes],
+            { type:'application/pdf' }
+          );
+
+          const link =
+            document.createElement('a');
+
+          link.href =
+            URL.createObjectURL(blob);
+
+          link.download =
+            `images_${Date.now()}.pdf`;
+
+          link.click();
+
+          convertBtn.innerHTML =
+            '<i class="ph ph-check"></i> PDF Downloaded';
+
+          setTimeout(() => {
+
+            convertBtn.innerHTML =
+              '<i class="ph ph-file-pdf"></i> Convert to PDF';
+
+          },2000);
+
+        } catch(err){
+
+          console.error(err);
+
+          alert('Error creating PDF');
+
+          convertBtn.innerHTML =
+            '<i class="ph ph-file-pdf"></i> Convert to PDF';
+
+        }
+
+      });
+
+    });
+
+  </script>
+
+</body>
+</html>

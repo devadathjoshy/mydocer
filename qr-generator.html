@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>QR Code Generator — MyDocer</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- QR Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Ambient Background -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+    
+
+  <!-- Page Header -->
+  <section class="page-header container">
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color: var(--text-primary);">QR Generator</span>
+    </div>
+
+    <h1>
+      Flash <span class="text-gradient">QR Code</span> Generator
+    </h1>
+
+    <p>
+      Create beautiful customizable QR codes instantly with live preview,
+      logo upload, and high-quality download support.
+    </p>
+  </section>
+
+  <!-- Main -->
+  <main class="container">
+
+    <div class="tool-layout">
+
+      <!-- Controls -->
+      <div class="tool-controls">
+
+        <h3 class="flex items-center gap-2 mb-4">
+          <i class="ph-bold ph-gear" style="color: var(--primary-light);"></i>
+          QR Settings
+        </h3>
+
+        <!-- QR Text -->
+        <div class="form-group">
+          <label class="form-label">QR Content</label>
+          <input
+            type="text"
+            id="qr-input"
+            class="form-input"
+            placeholder="https://example.com"
+            value="https://example.com"
+          />
+        </div>
+
+        <!-- Size -->
+        <div class="form-group">
+          <label class="form-label">QR Size</label>
+
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs text-muted" id="size-label">220px</span>
+          </div>
+
+          <input
+            type="range"
+            id="qr-size"
+            class="form-range"
+            min="120"
+            max="400"
+            value="220"
+          />
+        </div>
+
+        <!-- Colors -->
+        <div class="form-row">
+
+          <div class="form-group">
+            <label class="form-label">Foreground</label>
+
+            <input
+              type="color"
+              id="qr-color-dark"
+              class="form-color w-full"
+              value="#000000"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Background</label>
+
+            <input
+              type="color"
+              id="qr-color-light"
+              class="form-color w-full"
+              value="#ffffff"
+            />
+          </div>
+
+        </div>
+
+        <!-- Logo Upload -->
+        <div class="form-group mt-4">
+
+          <label class="form-label">Center Logo (Optional)</label>
+
+          <div class="upload-zone">
+
+            <div class="upload-zone-icon">
+              <i class="ph-bold ph-image"></i>
+            </div>
+
+            <div class="upload-zone-text">
+              Upload Logo
+            </div>
+
+            <div class="upload-zone-hint">
+              PNG / JPG recommended
+            </div>
+
+            <input type="file" id="logo-upload" accept="image/*" />
+
+          </div>
+
+        </div>
+
+        <!-- Remove Logo -->
+        <button id="remove-logo-btn" class="btn-outline btn-block mt-4">
+          <i class="ph ph-trash"></i>
+          Remove Logo
+        </button>
+
+      </div>
+
+      <!-- Preview -->
+      <div class="tool-preview flex-col">
+
+        <h3 class="flex items-center gap-2 mb-4">
+          <i class="ph-bold ph-qr-code" style="color: var(--primary-light);"></i>
+          Live Preview
+        </h3>
+
+        <div
+          class="glass-panel flex items-center justify-center"
+          style="
+            min-height: 320px;
+            width: 100%;
+            background: rgba(0,0,0,0.25);
+          "
+        >
+
+          <div
+            id="qr-wrapper"
+            style="
+              position: relative;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              background: white;
+              padding: 16px;
+              border-radius: 20px;
+            "
+          >
+
+            <div id="qrcode"></div>
+
+            <img
+              id="qr-logo"
+              style="
+                position: absolute;
+                width: 60px;
+                height: 60px;
+                object-fit: cover;
+                border-radius: 16px;
+                display: none;
+                background: white;
+                padding: 6px;
+                box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+              "
+            />
+
+          </div>
+
+        </div>
+
+        <!-- Download -->
+        <div class="glass-panel w-full mt-4">
+
+          <button id="download-btn" class="btn-primary btn-block">
+            <i class="ph-bold ph-download-simple"></i>
+            Download QR Code
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  
+
+  <!-- Main Script -->
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Elements
+      const qrContainer = document.getElementById('qrcode');
+      const qrInput = document.getElementById('qr-input');
+      const qrSize = document.getElementById('qr-size');
+      const qrDark = document.getElementById('qr-color-dark');
+      const qrLight = document.getElementById('qr-color-light');
+      const logoUpload = document.getElementById('logo-upload');
+      const qrLogo = document.getElementById('qr-logo');
+      const downloadBtn = document.getElementById('download-btn');
+      const removeLogoBtn = document.getElementById('remove-logo-btn');
+      const sizeLabel = document.getElementById('size-label');
+
+      let qr;
+
+      // Generate QR
+      function generateQR() {
+
+        const value = qrInput.value.trim();
+
+        if (!value) {
+          qrContainer.innerHTML = '';
+          return;
+        }
+
+        sizeLabel.textContent = `${qrSize.value}px`;
+
+        qrContainer.innerHTML = '';
+
+        qr = new QRCode(qrContainer, {
+          text: value,
+          width: Number(qrSize.value),
+          height: Number(qrSize.value),
+          colorDark: qrDark.value,
+          colorLight: qrLight.value,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+      }
+
+      // Live Preview Events
+      qrInput.addEventListener('input', generateQR);
+      qrSize.addEventListener('input', generateQR);
+      qrDark.addEventListener('input', generateQR);
+      qrLight.addEventListener('input', generateQR);
+
+      // Logo Upload
+      logoUpload.addEventListener('change', (e) => {
+
+        const file = e.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+          qrLogo.src = event.target.result;
+          qrLogo.style.display = 'block';
+        };
+
+        reader.readAsDataURL(file);
+
+      });
+
+      // Remove Logo
+      removeLogoBtn.addEventListener('click', () => {
+        qrLogo.style.display = 'none';
+        qrLogo.src = '';
+        logoUpload.value = '';
+      });
+
+      // Download
+      downloadBtn.addEventListener('click', () => {
+
+        const canvas = qrContainer.querySelector('canvas');
+
+        if (!canvas) return;
+
+        const finalCanvas = document.createElement('canvas');
+        const ctx = finalCanvas.getContext('2d');
+
+        finalCanvas.width = canvas.width;
+        finalCanvas.height = canvas.height;
+
+        ctx.fillStyle = qrLight.value;
+        ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+        // Smooth QR edges
+ctx.imageSmoothingEnabled = true;
+ctx.imageSmoothingQuality = "high";
+
+// Add white padding background
+const padding = 40;
+
+finalCanvas.width = canvas.width + padding * 2;
+finalCanvas.height = canvas.height + padding * 2;
+
+ctx.fillStyle = qrLight.value;
+ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+// Rounded outer card
+ctx.beginPath();
+ctx.roundRect(
+  0,
+  0,
+  finalCanvas.width,
+  finalCanvas.height,
+  32
+);
+ctx.closePath();
+ctx.clip();
+
+// Draw QR centered
+ctx.drawImage(canvas, padding, padding);
+
+        // Draw logo if exists
+        if (qrLogo.src && qrLogo.style.display !== 'none') {
+
+          const logoSize = finalCanvas.width * 0.22;
+
+          ctx.save();
+
+          ctx.beginPath();
+          ctx.roundRect(
+            (finalCanvas.width - logoSize) / 2,
+            (finalCanvas.height - logoSize) / 2,
+            logoSize,
+            logoSize,
+            18
+          );
+
+          ctx.closePath();
+          ctx.clip();
+
+          ctx.drawImage(
+            qrLogo,
+            (finalCanvas.width - logoSize) / 2,
+            (finalCanvas.height - logoSize) / 2,
+            logoSize,
+            logoSize
+          );
+
+          ctx.restore();
+        }
+
+        const link = document.createElement('a');
+
+        link.download = 'mydocer-qr-code.png';
+        link.href = finalCanvas.toDataURL('image/png');
+
+        link.click();
+
+      });
+
+      // Mobile Nav
+      const navToggle = document.getElementById('navToggle');
+      const navLinks = document.getElementById('navLinks');
+
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+
+      // Initial Generate
+      generateQR();
+
+    });
+
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>

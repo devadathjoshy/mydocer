@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Rotate PDF - MyDocer</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <style>
+
+    .upload-area{
+      border:2px dashed rgba(255,255,255,.15);
+      border-radius:var(--radius-lg);
+      padding:40px;
+      text-align:center;
+      cursor:pointer;
+      transition:.3s;
+      background:rgba(0,0,0,.2);
+      margin-bottom:24px;
+    }
+
+    .upload-area:hover{
+      border-color:var(--primary);
+      background:rgba(147,51,234,.06);
+    }
+
+    .rotate-options{
+      display:none;
+      margin-top:24px;
+    }
+
+    .angle-buttons{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .angle-btn{
+      padding:14px;
+      border:none;
+      border-radius:14px;
+      background:rgba(255,255,255,.06);
+      color:white;
+      font-weight:600;
+      cursor:pointer;
+      transition:.25s;
+    }
+
+    .angle-btn:hover{
+      background:rgba(147,51,234,.18);
+    }
+
+    .angle-btn.active{
+      background:linear-gradient(
+        135deg,
+        #9333ea,
+        #7c3aed
+      );
+      color:white;
+    }
+
+    .preview-box{
+      margin-top:28px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:20px;
+      padding:40px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+    }
+
+    .pdf-preview{
+      width:220px;
+      height:300px;
+      background:white;
+      border-radius:10px;
+      position:relative;
+      transition:.4s ease;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+
+    .pdf-preview::before{
+      content:'PDF';
+      position:absolute;
+      top:16px;
+      left:16px;
+      background:#ef4444;
+      color:white;
+      padding:6px 10px;
+      border-radius:6px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .pdf-preview-content{
+      position:absolute;
+      inset:0;
+      padding:60px 24px 24px;
+      color:#333;
+      font-size:12px;
+      line-height:1.8;
+    }
+
+    .rotation-value{
+      margin-top:18px;
+      text-align:center;
+      font-size:15px;
+      color:var(--text-muted);
+    }
+
+    .slider-wrap{
+      margin-top:26px;
+    }
+
+    .rotate-slider{
+      width:100%;
+      accent-color:#9333ea;
+      cursor:pointer;
+    }
+
+  </style>
+
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+
+    
+
+  <main class="container tools-section" style="max-width:850px;">
+
+    <div style="text-align:center; margin-bottom:40px;">
+
+      <h1 class="section-title" style="justify-content:center;">
+        <i class="ph-fill ph-arrows-clockwise text-gradient"></i>
+        Rotate PDF
+      </h1>
+
+      <p style="color:var(--text-muted); font-size:18px;">
+        Rotate your PDF pages with live preview and custom angles.
+      </p>
+
+    </div>
+
+    <div class="glass-card">
+
+      <!-- Upload -->
+      <div class="upload-area" id="upload-area">
+
+        <i
+          class="ph ph-file-pdf"
+          style="
+            font-size:52px;
+            color:var(--primary);
+            margin-bottom:16px;
+          "
+        ></i>
+
+        <h3 style="margin-bottom:8px;">
+          Select PDF File
+        </h3>
+
+        <p
+          style="color:var(--text-muted);"
+          id="file-name"
+        >
+          Click to browse PDF
+        </p>
+
+        <input
+          type="file"
+          id="pdf-upload"
+          accept="application/pdf"
+          hidden
+        >
+
+      </div>
+
+      <!-- Options -->
+      <div class="rotate-options" id="rotate-options">
+
+        <label class="input-label">
+          Quick Rotation
+        </label>
+
+        <div class="angle-buttons">
+
+          <button class="angle-btn active" data-angle="0">
+            0°
+          </button>
+
+          <button class="angle-btn" data-angle="90">
+            90°
+          </button>
+
+          <button class="angle-btn" data-angle="180">
+            180°
+          </button>
+
+          <button class="angle-btn" data-angle="270">
+            270°
+          </button>
+
+        </div>
+
+        <!-- Slider -->
+        <div class="slider-wrap">
+
+          <label class="input-label">
+            Custom Rotation Angle
+          </label>
+
+          <input
+            type="range"
+            min="0"
+            max="360"
+            value="0"
+            class="rotate-slider"
+            id="rotate-slider"
+          >
+
+        </div>
+
+        <div class="rotation-value">
+          Current Rotation:
+          <strong id="angle-value">0°</strong>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-box">
+
+          <div
+            class="pdf-preview"
+            id="pdf-preview"
+          >
+            <div class="pdf-preview-content">
+              Lorem ipsum dolor sit amet,
+              consectetur adipiscing elit.
+              <br><br>
+              PDF rotation live preview.
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Button -->
+        <button
+          id="rotate-btn"
+          class="btn-primary"
+          style="
+            width:100%;
+            margin-top:28px;
+          "
+        >
+          <i class="ph ph-arrows-clockwise"></i>
+          Rotate & Download PDF
+        </button>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="script.js"></script>
+
+  <script>
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+
+      const uploadArea =
+        document.getElementById(
+          'upload-area'
+        );
+
+      const pdfUpload =
+        document.getElementById(
+          'pdf-upload'
+        );
+
+      const fileName =
+        document.getElementById(
+          'file-name'
+        );
+
+      const rotateOptions =
+        document.getElementById(
+          'rotate-options'
+        );
+
+      const rotateBtn =
+        document.getElementById(
+          'rotate-btn'
+        );
+
+      const preview =
+        document.getElementById(
+          'pdf-preview'
+        );
+
+      const angleValue =
+        document.getElementById(
+          'angle-value'
+        );
+
+      const slider =
+        document.getElementById(
+          'rotate-slider'
+        );
+
+      const angleButtons =
+        document.querySelectorAll(
+          '.angle-btn'
+        );
+
+      let selectedFile = null;
+      let currentAngle = 0;
+
+      // Upload click
+      uploadArea.addEventListener(
+        'click',
+        () => pdfUpload.click()
+      );
+
+      // File choose
+      pdfUpload.addEventListener(
+        'change',
+        (e) => {
+
+        if(
+          e.target.files.length > 0
+        ){
+
+          selectedFile =
+            e.target.files[0];
+
+          fileName.textContent =
+            selectedFile.name;
+
+          rotateOptions.style.display =
+            'block';
+
+        }
+
+      });
+
+      // Set angle
+      function setAngle(angle){
+
+        currentAngle = angle;
+
+        preview.style.transform =
+          `rotate(${angle}deg)`;
+
+        angleValue.textContent =
+          `${angle}°`;
+
+        slider.value = angle;
+
+        angleButtons.forEach(btn=>{
+          btn.classList.remove('active');
+
+          if(
+            Number(btn.dataset.angle)
+            === angle
+          ){
+            btn.classList.add('active');
+          }
+        });
+
+      }
+
+      // Button angles
+      angleButtons.forEach(btn=>{
+
+        btn.addEventListener(
+          'click',
+          ()=>{
+
+          setAngle(
+            Number(btn.dataset.angle)
+          );
+
+        });
+
+      });
+
+      // Slider
+      slider.addEventListener(
+        'input',
+        ()=>{
+
+        setAngle(
+          Number(slider.value)
+        );
+
+      });
+
+      // Rotate PDF
+      rotateBtn.addEventListener(
+        'click',
+        async ()=>{
+
+        if(!selectedFile){
+
+          alert(
+            'Please select a PDF file.'
+          );
+
+          return;
+
+        }
+
+        try{
+
+          rotateBtn.innerHTML =
+            `
+            <i class="ph ph-spinner ph-spin"></i>
+            Rotating...
+            `;
+
+          const arrayBuffer =
+            await selectedFile.arrayBuffer();
+
+          const pdfDoc =
+            await PDFLib.PDFDocument.load(
+              arrayBuffer
+            );
+
+          const pages =
+            pdfDoc.getPages();
+
+          pages.forEach(page=>{
+
+            page.setRotation(
+              PDFLib.degrees(currentAngle)
+            );
+
+          });
+
+          const pdfBytes =
+            await pdfDoc.save();
+
+          const blob =
+            new Blob(
+              [pdfBytes],
+              {
+                type:'application/pdf'
+              }
+            );
+
+          const link =
+            document.createElement('a');
+
+          link.href =
+            URL.createObjectURL(blob);
+
+          link.download =
+            `rotated_${selectedFile.name}`;
+
+          link.click();
+
+          rotateBtn.innerHTML =
+            `
+            <i class="ph ph-check"></i>
+            Rotation Complete
+            `;
+
+          setTimeout(()=>{
+
+            rotateBtn.innerHTML =
+              `
+              <i class="ph ph-arrows-clockwise"></i>
+              Rotate & Download PDF
+              `;
+
+          },2000);
+
+        }catch(err){
+
+          console.error(err);
+
+          alert(
+            'Error rotating PDF.'
+          );
+
+          rotateBtn.innerHTML =
+            `
+            <i class="ph ph-arrows-clockwise"></i>
+            Rotate & Download PDF
+            `;
+
+        }
+
+      });
+
+    });
+
+  </script>
+
+</body>
+</html>

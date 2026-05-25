@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Format Converter — MyDocer</title>
+  <meta name="description" content="Convert your images to JPEG, PNG, WebP, BMP, or GIF locally. Blazing-fast client-side encoding, 100% private.">
+  
+  <!-- Google Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient Background Orbs -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+  
+
+  <!-- Page Header -->
+    
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <div class="tool-layout">
+      
+      <!-- Controls -->
+      <div class="tool-controls flex flex-col gap-6">
+        <h3 class="flex items-center gap-2"><i class="ph-bold ph-swap" style="color: var(--primary-light);"></i> Image Upload</h3>
+        
+        <!-- Drag & Drop Zone -->
+        <div class="upload-zone" id="upload-zone">
+          <i class="ph ph-cloud-arrow-up upload-zone-icon"></i>
+          <p class="upload-zone-text">Drag and drop your image here, or click to browse</p>
+          <p class="upload-zone-hint">Supports PNG, JPG, JPEG, BMP, GIF, and WebP (Max 25MB)</p>
+          <input type="file" id="image-input" accept="image/*" style="display:none;">
+        </div>
+
+        <!-- Controls (Hidden until file uploaded) -->
+        <div id="converter-options" class="flex flex-col gap-5 hidden">
+          <div class="divider" style="margin: 0;"></div>
+          
+          <h4 class="font-semibold text-gradient">Conversion Settings</h4>
+          
+          <div class="form-group">
+            <label class="form-label">Target Format</label>
+            <select id="target-format" class="form-select">
+              <option value="image/jpeg">JPEG (.jpg)</option>
+              <option value="image/png" selected>PNG (.png)</option>
+              <option value="image/webp">WebP (.webp)</option>
+              <option value="image/bmp">BMP (.bmp)</option>
+              <option value="image/gif">GIF (.gif)</option>
+            </select>
+            <span class="form-hint">Note: GIF conversion outputs a static image frame.</span>
+          </div>
+
+          <div class="divider" style="margin: 0;"></div>
+
+          <!-- Dimension Summary Card -->
+          <div class="file-info" style="padding: 16px; background: rgba(255,255,255,0.01);">
+            <div class="file-info-icon"><i class="ph-bold ph-swap"></i></div>
+            <div class="file-info-details">
+              <div class="file-info-name" id="info-name">image.png</div>
+              <div class="file-info-meta" id="info-meta">Detected: PNG</div>
+            </div>
+          </div>
+
+          <button id="download-btn" class="btn-primary w-full">
+            <i class="ph-bold ph-arrows-left-right"></i> Convert &amp; Download Image
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Area -->
+      <div class="tool-preview flex-col" style="justify-content: flex-start; align-items: stretch; gap: 24px;">
+        <h3 class="flex items-center gap-2"><i class="ph-bold ph-eye" style="color: var(--primary-light);"></i> Image Preview</h3>
+        
+        <div class="glass-panel flex items-center justify-center" style="flex: 1; min-height: 400px; background: rgba(0,0,0,0.4); padding: 16px; border-radius: var(--radius-xl); overflow: hidden; position: relative;">
+          
+          <!-- Placeholder -->
+          <div class="tool-preview-placeholder" id="preview-placeholder">
+            <i class="ph ph-image-square"></i>
+            <p>Upload an image to preview and convert.</p>
+          </div>
+
+          <!-- Live Image Preview -->
+          <div id="preview-container" class="hidden w-full h-full flex items-center justify-center">
+            <img id="preview-img" style="max-width: 100%; max-height: 400px; object-fit: contain; border-radius: var(--radius-md); border: 1px dashed rgba(255,255,255,0.08);">
+          </div>
+          
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const uploadZone = document.getElementById('upload-zone');
+      const imageInput = document.getElementById('image-input');
+      const converterOptions = document.getElementById('converter-options');
+      
+      const targetFormat = document.getElementById('target-format');
+      const infoName = document.getElementById('info-name');
+      const infoMeta = document.getElementById('info-meta');
+      
+      const previewPlaceholder = document.getElementById('preview-placeholder');
+      const previewContainer = document.getElementById('preview-container');
+      const previewImg = document.getElementById('preview-img');
+      
+      const downloadBtn = document.getElementById('download-btn');
+
+      let originalFile = null;
+      let originalImageObj = new Image();
+
+      // Click to browse
+      uploadZone.addEventListener('click', () => imageInput.click());
+
+      // Drag and drop events
+      uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('drag-over');
+      });
+
+      uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('drag-over');
+      });
+
+      uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length > 0) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      imageInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      function handleFile(file) {
+        if (!file.type.match('image.*')) {
+          showToast('Invalid file format. Please upload an image.', 'error');
+          return;
+        }
+        
+        originalFile = file;
+        infoName.textContent = file.name;
+        
+        const ext = file.name.split('.').pop().toUpperCase();
+        infoMeta.textContent = `Detected Format: ${ext} (${formatFileSize(file.size)})`;
+
+        // Pre-select other format so it doesn't default to itself if possible
+        const detectedMime = file.type;
+        if (detectedMime === 'image/png') {
+          targetFormat.value = 'image/jpeg';
+        } else {
+          targetFormat.value = 'image/png';
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          originalImageObj.src = e.target.result;
+          originalImageObj.onload = () => {
+            previewImg.src = e.target.result;
+            
+            previewPlaceholder.classList.add('hidden');
+            previewContainer.classList.remove('hidden');
+            converterOptions.classList.remove('hidden');
+          };
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Download Action
+      downloadBtn.addEventListener('click', () => {
+        if (!originalFile) return;
+
+        const mime = targetFormat.value;
+        const canvas = document.createElement('canvas');
+        canvas.width = originalImageObj.naturalWidth;
+        canvas.height = originalImageObj.naturalHeight;
+
+        const ctx = canvas.getContext('2d');
+        
+        // Handle opaque backgrounds when converting transparent images to JPEG/BMP
+        if (mime === 'image/jpeg' || mime === 'image/bmp') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        ctx.drawImage(originalImageObj, 0, 0);
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            showToast('Error converting image format.', 'error');
+            return;
+          }
+          
+          const baseName = originalFile.name.substring(0, originalFile.name.lastIndexOf('.'));
+          const mapping = {
+            'image/jpeg': 'jpg',
+            'image/png': 'png',
+            'image/webp': 'webp',
+            'image/bmp': 'bmp',
+            'image/gif': 'gif'
+          };
+          const targetExt = mapping[mime] || 'png';
+          
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = `${baseName}_converted.${targetExt}`;
+          link.click();
+          showToast(`Converted to ${targetExt.toUpperCase()}!`, 'success');
+        }, mime, 0.95);
+      });
+
+    });
+  </script>
+</body>
+</html>

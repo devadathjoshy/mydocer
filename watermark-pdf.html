@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Add Watermark to PDF - MyDocer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <style>
+
+    .upload-area{
+      border:2px dashed rgba(255,255,255,.18);
+      border-radius:var(--radius-xl);
+      padding:42px;
+      text-align:center;
+      cursor:pointer;
+      transition:.25s;
+      background:rgba(255,255,255,.03);
+    }
+
+    .upload-area:hover{
+      border-color:var(--primary);
+      background:rgba(147,51,234,.06);
+    }
+
+    .preview-wrapper{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .pdf-preview{
+      width:360px;
+      height:510px;
+      background:white;
+      border-radius:16px;
+      overflow:hidden;
+      position:relative;
+      box-shadow:0 20px 60px rgba(0,0,0,.25);
+    }
+
+    .preview-content{
+      padding:30px;
+      color:#777;
+      font-size:13px;
+      line-height:1.8;
+    }
+
+    .preview-watermark{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%) rotate(-45deg);
+      font-weight:800;
+      color:rgba(147,51,234,.25);
+      pointer-events:none;
+      white-space:nowrap;
+      text-transform:uppercase;
+      letter-spacing:2px;
+      user-select:none;
+    }
+
+    .preview-logo{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      max-width:180px;
+      max-height:180px;
+      object-fit:contain;
+      opacity:.25;
+      display:none;
+      pointer-events:none;
+    }
+
+    .range-value{
+      font-size:12px;
+      color:var(--text-muted);
+      margin-top:6px;
+    }
+
+    .control-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Ambient -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+    
+
+  <!-- Header -->
+  <section class="page-header container">
+
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color:var(--text-primary)">
+        Watermark PDF
+      </span>
+    </div>
+
+    <h1>
+      Add <span class="text-gradient">Watermark</span> To PDF
+    </h1>
+
+    <p>
+      Add professional text or logo watermarks to your PDF files directly in your browser.
+    </p>
+
+  </section>
+
+  <!-- Main -->
+  <main class="container">
+
+    <div class="tool-layout">
+
+      <!-- Controls -->
+      <div class="tool-controls">
+
+        <div class="upload-area" id="upload-area">
+
+          <i
+            class="ph ph-file-pdf"
+            style="font-size:52px;color:var(--primary);margin-bottom:16px;">
+          </i>
+
+          <h3 style="margin-bottom:10px;">
+            Upload PDF File
+          </h3>
+
+          <p style="color:var(--text-muted);font-size:14px;">
+            Click to browse your PDF
+          </p>
+
+          <input
+            type="file"
+            id="pdf-upload"
+            accept="application/pdf"
+            hidden
+          >
+
+        </div>
+
+        <!-- Text -->
+        <div class="form-group">
+          <label class="form-label">
+            Watermark Text
+          </label>
+
+          <input
+            type="text"
+            id="watermark-text"
+            class="form-input"
+            value="CONFIDENTIAL"
+          >
+        </div>
+
+        <!-- Logo -->
+        <div class="form-group">
+          <label class="form-label">
+            Upload Logo (Optional)
+          </label>
+
+          <input
+            type="file"
+            id="logo-upload"
+            class="form-input"
+            accept="image/png,image/jpeg"
+          >
+        </div>
+
+        <!-- Options -->
+        <div class="control-grid">
+
+          <div class="form-group">
+
+            <label class="form-label">
+              Opacity
+            </label>
+
+            <input
+              type="range"
+              id="opacity"
+              class="form-range"
+              min="10"
+              max="80"
+              value="25"
+            >
+
+            <div class="range-value">
+              <span id="opacity-value">25%</span>
+            </div>
+
+          </div>
+
+          <div class="form-group">
+
+            <label class="form-label">
+              Font Size
+            </label>
+
+            <input
+              type="range"
+              id="font-size"
+              class="form-range"
+              min="20"
+              max="80"
+              value="44"
+            >
+
+            <div class="range-value">
+              <span id="font-value">44px</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Download -->
+        <button
+          id="download-btn"
+          class="btn-primary"
+          style="width:100%;margin-top:20px;"
+        >
+          <i class="ph ph-download-simple"></i>
+          Download Watermarked PDF
+        </button>
+
+      </div>
+
+      <!-- Preview -->
+      <div class="tool-preview">
+
+        <div class="preview-wrapper">
+
+          <div class="pdf-preview">
+
+            <div class="preview-content">
+
+              <h2 style="color:#111827;margin-bottom:16px;">
+                PDF Preview
+              </h2>
+
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+              Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+              <br><br>
+
+              Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+              <br><br>
+
+              Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+
+            </div>
+
+            <!-- Text Watermark -->
+            <div
+              class="preview-watermark"
+              id="preview-watermark"
+            >
+              CONFIDENTIAL
+            </div>
+
+            <!-- Logo Watermark -->
+            <img
+              id="preview-logo"
+              class="preview-logo"
+            >
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  
+
+  <script src="script.js"></script>
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const uploadArea =
+        document.getElementById('upload-area');
+
+      const pdfUpload =
+        document.getElementById('pdf-upload');
+
+      const watermarkText =
+        document.getElementById('watermark-text');
+
+      const logoUpload =
+        document.getElementById('logo-upload');
+
+      const opacityInput =
+        document.getElementById('opacity');
+
+      const fontSizeInput =
+        document.getElementById('font-size');
+
+      const opacityValue =
+        document.getElementById('opacity-value');
+
+      const fontValue =
+        document.getElementById('font-value');
+
+      const previewWatermark =
+        document.getElementById('preview-watermark');
+
+      const previewLogo =
+        document.getElementById('preview-logo');
+
+      const downloadBtn =
+        document.getElementById('download-btn');
+
+      let selectedPDF = null;
+      let logoBytes = null;
+      let logoType = null;
+
+      // =========================
+      // Upload PDF
+      // =========================
+
+      uploadArea.addEventListener('click', () => {
+        pdfUpload.click();
+      });
+
+      pdfUpload.addEventListener('change', (e) => {
+
+        if (!e.target.files.length) return;
+
+        selectedPDF = e.target.files[0];
+
+        uploadArea.innerHTML = `
+
+          <i class="ph-fill ph-check-circle"
+             style="font-size:52px;color:#10b981;margin-bottom:16px;">
+          </i>
+
+          <h3 style="margin-bottom:10px;">
+            ${selectedPDF.name}
+          </h3>
+
+          <p style="color:var(--text-muted);font-size:14px;">
+            PDF Ready
+          </p>
+
+        `;
+
+      });
+
+      // =========================
+      // Preview Update
+      // =========================
+
+      function updatePreview(){
+
+        const opacity =
+          opacityInput.value / 100;
+
+        const size =
+          parseInt(fontSizeInput.value);
+
+        const text =
+          watermarkText.value || 'CONFIDENTIAL';
+
+        opacityValue.textContent =
+          opacityInput.value + '%';
+
+        fontValue.textContent =
+          size + 'px';
+
+        previewWatermark.textContent =
+          text;
+
+        previewWatermark.style.opacity =
+          opacity;
+
+        previewWatermark.style.fontSize =
+          size + 'px';
+
+        previewLogo.style.opacity =
+          opacity;
+
+      }
+
+      watermarkText.addEventListener(
+        'input',
+        updatePreview
+      );
+
+      opacityInput.addEventListener(
+        'input',
+        updatePreview
+      );
+
+      fontSizeInput.addEventListener(
+        'input',
+        updatePreview
+      );
+
+      // =========================
+      // Upload Logo
+      // =========================
+
+      logoUpload.addEventListener(
+        'change',
+        async (e) => {
+
+          const file =
+            e.target.files[0];
+
+          if (!file) return;
+
+          logoBytes =
+            await file.arrayBuffer();
+
+          logoType =
+            file.type;
+
+          const reader =
+            new FileReader();
+
+          reader.onload = (ev) => {
+
+            previewLogo.src =
+              ev.target.result;
+
+            previewLogo.style.display =
+              'block';
+
+            updatePreview();
+
+          };
+
+          reader.readAsDataURL(file);
+
+        }
+      );
+
+      // =========================
+      // Download PDF
+      // =========================
+
+      downloadBtn.addEventListener(
+        'click',
+        async () => {
+
+          if (!selectedPDF) {
+
+            alert('Please upload a PDF first.');
+            return;
+
+          }
+
+          try {
+
+            downloadBtn.innerHTML =
+              '<i class="ph ph-spinner ph-spin"></i> Processing...';
+
+            const pdfBytes =
+              await selectedPDF.arrayBuffer();
+
+            const pdfDoc =
+              await PDFLib.PDFDocument.load(pdfBytes);
+
+            const pages =
+              pdfDoc.getPages();
+
+            // Logo
+            let embeddedLogo = null;
+
+            if (logoBytes) {
+
+              if (logoType === 'image/png') {
+
+                embeddedLogo =
+                  await pdfDoc.embedPng(
+                    logoBytes
+                  );
+
+              } else {
+
+                embeddedLogo =
+                  await pdfDoc.embedJpg(
+                    logoBytes
+                  );
+
+              }
+
+            }
+
+            // Settings
+            const opacity =
+              opacityInput.value / 100;
+
+            const fontSize =
+              parseInt(fontSizeInput.value);
+
+            const text =
+              watermarkText.value || 'CONFIDENTIAL';
+
+            // Apply
+            pages.forEach(page => {
+
+              const {
+                width,
+                height
+              } = page.getSize();
+
+              // ===================
+              // TEXT WATERMARK
+              // ===================
+
+              const estimatedTextWidth =
+                text.length *
+                (fontSize * 0.55);
+
+              page.drawText(text, {
+
+                x:
+                  (width - estimatedTextWidth) / 2,
+
+                y:
+                  height / 2,
+
+                size:
+                  fontSize,
+
+                rotate:
+                  PDFLib.degrees(45),
+
+                opacity:
+                  opacity,
+
+                color:
+                  PDFLib.rgb(
+                    0.576,
+                    0.2,
+                    0.917
+                  )
+
+              });
+
+              // ===================
+              // LOGO WATERMARK
+              // ===================
+
+              if (embeddedLogo) {
+
+                const maxWidth =
+                  width * 0.28;
+
+                const scale =
+                  maxWidth /
+                  embeddedLogo.width;
+
+                const logoWidth =
+                  embeddedLogo.width *
+                  scale;
+
+                const logoHeight =
+                  embeddedLogo.height *
+                  scale;
+
+                page.drawImage(
+                  embeddedLogo,
+                  {
+
+                    x:
+                      (width - logoWidth) / 2,
+
+                    y:
+                      (height - logoHeight) / 2,
+
+                    width:
+                      logoWidth,
+
+                    height:
+                      logoHeight,
+
+                    opacity:
+                      opacity
+
+                  }
+                );
+
+              }
+
+            });
+
+            // Save
+            const finalPdf =
+              await pdfDoc.save();
+
+            const blob =
+              new Blob(
+                [finalPdf],
+                {
+                  type:'application/pdf'
+                }
+              );
+
+            const link =
+              document.createElement('a');
+
+            link.href =
+              URL.createObjectURL(blob);
+
+            link.download =
+              `watermarked_${Date.now()}.pdf`;
+
+            link.click();
+
+            downloadBtn.innerHTML =
+              '<i class="ph ph-check"></i> Completed';
+
+            setTimeout(() => {
+
+              downloadBtn.innerHTML =
+                '<i class="ph ph-download-simple"></i> Download Watermarked PDF';
+
+            }, 2000);
+
+          } catch(err){
+
+            console.error(err);
+
+            alert(
+              'Error processing PDF.'
+            );
+
+            downloadBtn.innerHTML =
+              '<i class="ph ph-download-simple"></i> Download Watermarked PDF';
+
+          }
+
+        }
+      );
+
+      // =========================
+      // Mobile Nav
+      // =========================
+
+      document
+        .getElementById('navToggle')
+        .addEventListener('click', () => {
+
+          document
+            .getElementById('navLinks')
+            .classList.toggle('active');
+
+        });
+
+      updatePreview();
+
+    });
+
+  </script>
+
+</body>
+</html>

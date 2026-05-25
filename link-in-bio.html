@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Link In Bio - MyDocer</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+
+    *{
+      box-sizing:border-box;
+    }
+
+    .bio-layout{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:32px;
+      align-items:start;
+    }
+
+    .preview-column{
+      display:flex;
+      justify-content:center;
+      min-width:0;
+    }
+
+    @media(max-width:980px){
+      .bio-layout{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .editor-card{
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:28px;
+      padding:28px;
+      backdrop-filter:blur(20px);
+    }
+
+    .phone-preview{
+      width:360px;
+      max-width:100%;
+      height:720px;
+      background:#0f172a;
+      border-radius:42px;
+      border:10px solid #1e293b;
+      margin:auto;
+      overflow:hidden;
+      position:relative;
+      box-shadow:
+        0 20px 50px rgba(0,0,0,0.5),
+        inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+    .phone-notch{
+      width:140px;
+      height:28px;
+      background:#1e293b;
+      position:absolute;
+      top:0;
+      left:50%;
+      transform:translateX(-50%);
+      border-bottom-left-radius:18px;
+      border-bottom-right-radius:18px;
+      z-index:10;
+    }
+
+    .phone-content{
+      height:100%;
+      overflow:auto;
+      padding:48px 24px 32px;
+      text-align:center;
+      background:
+        radial-gradient(circle at top right, rgba(147,51,234,0.35), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(37,99,235,0.35), transparent 35%),
+        #0f172a;
+    }
+
+    .profile-avatar{
+      width:110px;
+      height:110px;
+      border-radius:50%;
+      margin:0 auto 18px;
+      overflow:hidden;
+      border:4px solid rgba(255,255,255,0.15);
+      background:linear-gradient(135deg,#9333ea,#2563eb);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:38px;
+      font-weight:800;
+      color:white;
+    }
+
+    .profile-avatar img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    .bio-name{
+      font-size:28px;
+      font-weight:800;
+      color:white;
+      margin-bottom:10px;
+    }
+
+    .bio-description{
+      color:rgba(255,255,255,0.7);
+      font-size:15px;
+      line-height:1.6;
+      margin-bottom:34px;
+      padding:0 10px;
+    }
+
+    .links-wrapper{
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+
+    .bio-link{
+      width:100%;
+      padding:18px 20px;
+      border-radius:18px;
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.12);
+      color:white;
+      text-decoration:none;
+      font-weight:600;
+      font-size:15px;
+      transition:0.25s;
+      backdrop-filter:blur(10px);
+    }
+
+    .bio-link:hover{
+      transform:translateY(-2px) scale(1.01);
+      background:linear-gradient(135deg,#9333ea,#2563eb);
+    }
+
+    .input-group{
+      margin-bottom:20px;
+    }
+
+    .input-label{
+      display:block;
+      margin-bottom:10px;
+      font-size:14px;
+      font-weight:600;
+      color:var(--text-primary);
+    }
+
+    .input-field{
+      width:100%;
+      padding:14px 16px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.05);
+      color:white;
+      font-size:15px;
+      outline:none;
+    }
+
+    textarea.input-field{
+      resize:none;
+    }
+
+    .links-editor{
+      margin-top:26px;
+    }
+
+    .link-box{
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:18px;
+      padding:16px;
+      margin-bottom:16px;
+    }
+
+    .link-actions{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .btn{
+      border:none;
+      outline:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:14px 18px;
+      font-weight:600;
+      transition:0.2s;
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg,#9333ea,#2563eb);
+      color:white;
+    }
+
+    .btn-primary:hover{
+      transform:translateY(-2px);
+    }
+
+    .btn-danger{
+      background:rgba(239,68,68,0.15);
+      color:#ef4444;
+    }
+
+    .btn-secondary{
+      background:rgba(255,255,255,0.08);
+      color:white;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:24px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:30px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 14px;
+      border-radius:999px;
+      background:rgba(147,51,234,0.15);
+      color:#c084fc;
+      font-size:13px;
+      margin-bottom:24px;
+    }
+
+    @media(max-width:640px){
+      main.tools-section{
+        padding-top:28px;
+        padding-bottom:48px;
+      }
+
+      .section-title{
+        align-items:flex-start;
+        font-size:24px;
+        line-height:1.2;
+        margin-bottom:20px;
+      }
+
+      .bio-layout{
+        gap:22px;
+      }
+
+      .editor-card{
+        border-radius:18px;
+        padding:18px;
+      }
+
+      .badge{
+        width:100%;
+        justify-content:center;
+        text-align:center;
+        margin-bottom:18px;
+      }
+
+      .links-editor > div:first-child{
+        flex-direction:column;
+        align-items:stretch !important;
+        gap:12px;
+      }
+
+      .link-actions,
+      .toolbar{
+        flex-direction:column;
+      }
+
+      .btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-danger{
+        width:100%;
+        min-height:44px;
+        justify-content:center;
+      }
+
+      .phone-preview{
+        width:min(100%, 330px);
+        height:620px;
+        border-width:8px;
+        border-radius:32px;
+      }
+
+      .phone-notch{
+        width:118px;
+        height:22px;
+      }
+
+      .phone-content{
+        padding:40px 16px 24px;
+      }
+
+      .profile-avatar{
+        width:88px;
+        height:88px;
+        font-size:30px;
+        margin-bottom:14px;
+      }
+
+      .bio-name{
+        font-size:24px;
+      }
+
+      .bio-description{
+        font-size:14px;
+        margin-bottom:24px;
+        padding:0;
+      }
+
+      .bio-link{
+        padding:14px 16px;
+        border-radius:14px;
+        font-size:14px;
+      }
+    }
+
+    @media(max-width:380px){
+      .phone-preview{
+        width:100%;
+        height:560px;
+      }
+
+      .editor-card{
+        padding:16px;
+      }
+    }
+
+    @media print{
+
+      body *{
+        visibility:hidden;
+      }
+
+      .phone-preview,
+      .phone-preview *{
+        visibility:visible;
+      }
+
+      .phone-preview{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+        height:auto;
+        border:none;
+        border-radius:0;
+        box-shadow:none;
+      }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+
+    
+
+  <main class="container tools-section">
+
+    <h1 class="section-title">
+      <i class="ph-fill ph-link text-gradient"></i>
+      Link In Bio Builder
+    </h1>
+
+    <div class="bio-layout">
+
+      <!-- EDITOR -->
+      <div class="editor-card">
+
+        <div class="badge">
+          <i class="ph ph-lightning"></i>
+          Professional Creator Page
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Display Name</label>
+          <input
+            type="text"
+            id="bio-name"
+            class="input-field"
+            value="Jane Doe"
+          >
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Short Bio</label>
+          <textarea
+            id="bio-text"
+            rows="3"
+            class="input-field"
+          >Digital Creator • UI Designer • Developer</textarea>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Profile Image</label>
+          <input
+            type="file"
+            id="avatar-upload"
+            accept="image/*"
+            class="input-field"
+          >
+        </div>
+
+        <div class="links-editor">
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3>Your Links</h3>
+
+            <button class="btn btn-primary" id="add-link-btn">
+              <i class="ph ph-plus"></i>
+              Add Link
+            </button>
+          </div>
+
+          <div id="links-container"></div>
+
+        </div>
+
+        <div class="toolbar">
+
+          <button class="btn btn-primary" onclick="window.print()">
+            <i class="ph ph-printer"></i>
+            Export / Print
+          </button>
+
+          <button class="btn btn-secondary" id="download-html">
+            <i class="ph ph-download-simple"></i>
+            Download HTML
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="preview-column">
+
+        <div class="phone-preview">
+
+          <div class="phone-notch"></div>
+
+          <div class="phone-content">
+
+            <div class="profile-avatar" id="preview-avatar">
+              JD
+            </div>
+
+            <div class="bio-name" id="preview-name">
+              Jane Doe
+            </div>
+
+            <div class="bio-description" id="preview-bio">
+              Digital Creator • UI Designer • Developer
+            </div>
+
+            <div class="links-wrapper" id="preview-links"></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const bioName =
+        document.getElementById('bio-name');
+
+      const bioText =
+        document.getElementById('bio-text');
+
+      const previewName =
+        document.getElementById('preview-name');
+
+      const previewBio =
+        document.getElementById('preview-bio');
+
+      const previewAvatar =
+        document.getElementById('preview-avatar');
+
+      const avatarUpload =
+        document.getElementById('avatar-upload');
+
+      const linksContainer =
+        document.getElementById('links-container');
+
+      const previewLinks =
+        document.getElementById('preview-links');
+
+      const addLinkBtn =
+        document.getElementById('add-link-btn');
+
+      const downloadHtml =
+        document.getElementById('download-html');
+
+      let links = [
+
+        {
+          title:'My Portfolio',
+          url:'https://example.com'
+        },
+
+        {
+          title:'Instagram',
+          url:'https://instagram.com'
+        }
+
+      ];
+
+      // ======================
+      // PROFILE
+      // ======================
+
+      bioName.addEventListener('input', () => {
+
+        previewName.textContent =
+          bioName.value || 'Your Name';
+
+        const initials =
+          bioName.value
+          .split(' ')
+          .map(word => word[0])
+          .join('')
+          .substring(0,2)
+          .toUpperCase();
+
+        if (!previewAvatar.querySelector('img')) {
+
+          previewAvatar.textContent =
+            initials || 'JD';
+
+        }
+
+      });
+
+      bioText.addEventListener('input', () => {
+
+        previewBio.textContent =
+          bioText.value;
+
+      });
+
+      // ======================
+      // AVATAR
+      // ======================
+
+      avatarUpload.addEventListener('change', e => {
+
+        const file =
+          e.target.files[0];
+
+        if (!file) return;
+
+        const reader =
+          new FileReader();
+
+        reader.onload = ev => {
+
+          previewAvatar.innerHTML = `
+            <img src="${ev.target.result}">
+          `;
+
+        };
+
+        reader.readAsDataURL(file);
+
+      });
+
+      // ======================
+      // RENDER LINKS
+      // ======================
+
+      function renderLinks() {
+
+        linksContainer.innerHTML = '';
+        previewLinks.innerHTML = '';
+
+        links.forEach((link,index) => {
+
+          // EDITOR
+
+          const box =
+            document.createElement('div');
+
+          box.className =
+            'link-box';
+
+          box.innerHTML = `
+
+            <div class="input-group">
+              <label class="input-label">
+                Link Title
+              </label>
+
+              <input
+                type="text"
+                class="input-field"
+                value="${link.title}"
+                data-type="title"
+                data-index="${index}"
+              >
+            </div>
+
+            <div class="input-group">
+              <label class="input-label">
+                URL
+              </label>
+
+              <input
+                type="text"
+                class="input-field"
+                value="${link.url}"
+                data-type="url"
+                data-index="${index}"
+              >
+            </div>
+
+            <div class="link-actions">
+
+              <button
+                class="btn btn-danger remove-btn"
+                data-index="${index}"
+              >
+                Remove
+              </button>
+
+            </div>
+
+          `;
+
+          linksContainer.appendChild(box);
+
+          // PREVIEW
+
+          const a =
+            document.createElement('a');
+
+          a.className =
+            'bio-link';
+
+          a.href =
+            link.url;
+
+          a.target =
+            '_blank';
+
+          a.textContent =
+            link.title;
+
+          previewLinks.appendChild(a);
+
+        });
+
+        attachEvents();
+
+      }
+
+      // ======================
+      // EVENTS
+      // ======================
+
+      function attachEvents() {
+
+        document
+          .querySelectorAll('[data-type]')
+          .forEach(input => {
+
+            input.addEventListener('input', e => {
+
+              const index =
+                e.target.dataset.index;
+
+              const type =
+                e.target.dataset.type;
+
+              links[index][type] =
+                e.target.value;
+
+              renderLinks();
+
+            });
+
+          });
+
+        document
+          .querySelectorAll('.remove-btn')
+          .forEach(btn => {
+
+            btn.addEventListener('click', () => {
+
+              links.splice(
+                btn.dataset.index,
+                1
+              );
+
+              renderLinks();
+
+            });
+
+          });
+
+      }
+
+      // ======================
+      // ADD LINK
+      // ======================
+
+      addLinkBtn.addEventListener('click', () => {
+
+        links.push({
+
+          title:'New Link',
+          url:'https://'
+
+        });
+
+        renderLinks();
+
+      });
+
+      // ======================
+      // DOWNLOAD HTML
+      // ======================
+
+      downloadHtml.addEventListener('click', () => {
+
+        const htmlContent =
+          document.documentElement.outerHTML;
+
+        const blob =
+          new Blob(
+            [htmlContent],
+            { type:'text/html' }
+          );
+
+        const link =
+          document.createElement('a');
+
+        link.href =
+          URL.createObjectURL(blob);
+
+        link.download =
+          'link-in-bio.html';
+
+        link.click();
+
+      });
+
+      // ======================
+      // MOBILE NAV
+      // ======================
+
+      const legacyMenuToggle = document.getElementById('menu-toggle');
+      const legacyNavLinks = document.getElementById('nav-links');
+
+      if (legacyMenuToggle && legacyNavLinks) {
+        legacyMenuToggle.addEventListener('click', () => {
+          legacyNavLinks.classList.toggle('active');
+        });
+      }
+
+      renderLinks();
+
+    });
+
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>

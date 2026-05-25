@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Split PDF - MyDocer</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- PDF-LIB -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <style>
+    .upload-area{
+      border:2px dashed rgba(255,255,255,.15);
+      border-radius:var(--radius-xl);
+      padding:50px 30px;
+      text-align:center;
+      cursor:pointer;
+      transition:.25s;
+      background:rgba(255,255,255,.03);
+    }
+
+    .upload-area:hover{
+      border-color:var(--primary);
+      background:rgba(147,51,234,.05);
+    }
+
+    .pdf-info{
+      margin-top:24px;
+      display:none;
+    }
+
+    .preview-box{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:20px;
+      padding:18px;
+      margin-top:18px;
+    }
+
+    .page-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
+      gap:14px;
+      margin-top:20px;
+    }
+
+    .page-card{
+      background:rgba(255,255,255,.04);
+      border:2px solid transparent;
+      border-radius:16px;
+      padding:14px;
+      text-align:center;
+      cursor:pointer;
+      transition:.2s;
+      user-select:none;
+    }
+
+    .page-card:hover{
+      border-color:rgba(147,51,234,.4);
+      transform:translateY(-2px);
+    }
+
+    .page-card.active{
+      border-color:var(--primary);
+      background:rgba(147,51,234,.12);
+    }
+
+    .page-number{
+      font-size:28px;
+      font-weight:800;
+      margin-bottom:10px;
+      color:white;
+    }
+
+    .page-label{
+      color:var(--text-muted);
+      font-size:13px;
+    }
+
+    .selection-bar{
+      margin-top:20px;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .selected-output{
+      margin-top:20px;
+      padding:14px 16px;
+      border-radius:14px;
+      background:rgba(255,255,255,.04);
+      color:var(--text-secondary);
+      line-height:1.6;
+      min-height:52px;
+      word-break:break-word;
+    }
+
+    .mode-tabs{
+      display:flex;
+      gap:10px;
+      margin-top:20px;
+      flex-wrap:wrap;
+    }
+
+    .mode-btn{
+      border:none;
+      padding:12px 18px;
+      border-radius:14px;
+      cursor:pointer;
+      background:rgba(255,255,255,.05);
+      color:var(--text-secondary);
+      font-weight:600;
+      transition:.2s;
+    }
+
+    .mode-btn.active{
+      background:linear-gradient(135deg,var(--primary),var(--primary-light));
+      color:white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- NAV -->
+    
+
+  <!-- HEADER -->
+  <section class="page-header container">
+
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color:var(--text-primary);">Split PDF</span>
+    </div>
+
+    <h1>
+      Split <span class="text-gradient">PDF</span> Tool
+    </h1>
+
+    <p>
+      Extract selected pages or split every page into separate PDF files instantly.
+    </p>
+
+  </section>
+
+  <!-- MAIN -->
+  <main class="container" style="max-width:1000px;">
+
+    <div class="glass-panel" style="padding:32px;">
+
+      <!-- Upload -->
+      <div class="upload-area" id="upload-area">
+
+        <i class="ph-fill ph-file-pdf"
+           style="font-size:60px;color:var(--primary);margin-bottom:18px;"></i>
+
+        <h2 style="margin-bottom:10px;">Choose PDF File</h2>
+
+        <p style="color:var(--text-muted);">
+          Upload your PDF and select pages to extract
+        </p>
+
+        <input
+          type="file"
+          id="pdf-upload"
+          accept="application/pdf"
+          hidden
+        />
+
+      </div>
+
+      <!-- PDF Info -->
+      <div class="pdf-info" id="pdf-info">
+
+        <div class="preview-box">
+
+          <div class="flex justify-between items-center flex-wrap gap-4">
+
+            <div>
+              <h3 id="pdf-name">document.pdf</h3>
+              <p style="color:var(--text-muted);" id="pdf-pages">
+                0 pages
+              </p>
+            </div>
+
+            <div class="mode-tabs">
+
+              <button class="mode-btn active" id="extract-mode">
+                <i class="ph ph-selection"></i>
+                Extract Selected
+              </button>
+
+              <button class="mode-btn" id="split-mode">
+                <i class="ph ph-copy"></i>
+                Split All Pages
+              </button>
+
+            </div>
+
+          </div>
+
+          <!-- Selected -->
+          <div class="selected-output" id="selected-output">
+            No pages selected
+          </div>
+
+          <!-- Pages -->
+          <div class="page-grid" id="page-grid"></div>
+
+          <!-- Actions -->
+          <div class="selection-bar">
+
+            <button class="btn-outline" id="select-all-btn">
+              <i class="ph ph-check-square"></i>
+              Select All
+            </button>
+
+            <button class="btn-outline" id="clear-btn">
+              <i class="ph ph-x-circle"></i>
+              Clear
+            </button>
+
+            <button class="btn-primary" id="download-btn" style="flex:1;">
+              <i class="ph ph-download-simple"></i>
+              Download PDF
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="script.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const uploadArea = document.getElementById('upload-area');
+      const pdfUpload = document.getElementById('pdf-upload');
+      const pdfInfo = document.getElementById('pdf-info');
+      const pageGrid = document.getElementById('page-grid');
+      const pdfName = document.getElementById('pdf-name');
+      const pdfPages = document.getElementById('pdf-pages');
+      const selectedOutput = document.getElementById('selected-output');
+
+      const selectAllBtn = document.getElementById('select-all-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const downloadBtn = document.getElementById('download-btn');
+
+      const extractModeBtn = document.getElementById('extract-mode');
+      const splitModeBtn = document.getElementById('split-mode');
+
+      let selectedFile = null;
+      let pdfDoc = null;
+      let totalPages = 0;
+      let selectedPages = [];
+      let mode = 'extract';
+
+      // NAV
+      
+
+      // UPLOAD
+      uploadArea.addEventListener('click', () => {
+        pdfUpload.click();
+      });
+
+      pdfUpload.addEventListener('change', async (e) => {
+
+        const file = e.target.files[0];
+        if (!file) return;
+
+        selectedFile = file;
+
+        try {
+
+          const bytes = await file.arrayBuffer();
+
+          pdfDoc = await PDFLib.PDFDocument.load(bytes);
+
+          totalPages = pdfDoc.getPageCount();
+
+          pdfName.textContent = file.name;
+          pdfPages.textContent = `${totalPages} pages`;
+
+          pdfInfo.style.display = 'block';
+
+          renderPages();
+
+        } catch (err) {
+
+          alert('Invalid PDF file');
+
+        }
+
+      });
+
+      // RENDER PAGES
+      function renderPages() {
+
+        pageGrid.innerHTML = '';
+
+        selectedPages = [];
+
+        updateSelected();
+
+        for (let i = 1; i <= totalPages; i++) {
+
+          const card = document.createElement('div');
+
+          card.className = 'page-card';
+
+          card.dataset.page = i;
+
+          card.innerHTML = `
+            <div class="page-number">${i}</div>
+            <div class="page-label">Page ${i}</div>
+          `;
+
+          card.addEventListener('click', () => {
+
+            if (mode !== 'extract') return;
+
+            card.classList.toggle('active');
+
+            const page = Number(card.dataset.page);
+
+            if (selectedPages.includes(page)) {
+              selectedPages = selectedPages.filter(p => p !== page);
+            } else {
+              selectedPages.push(page);
+            }
+
+            selectedPages.sort((a,b)=>a-b);
+
+            updateSelected();
+
+          });
+
+          pageGrid.appendChild(card);
+
+        }
+
+      }
+
+      // UPDATE
+      function updateSelected() {
+
+        if (selectedPages.length === 0) {
+          selectedOutput.textContent = 'No pages selected';
+        } else {
+          selectedOutput.textContent =
+            `Selected Pages: ${selectedPages.join(', ')}`;
+        }
+
+      }
+
+      // SELECT ALL
+      selectAllBtn.addEventListener('click', () => {
+
+        if (mode !== 'extract') return;
+
+        selectedPages = [];
+
+        document.querySelectorAll('.page-card').forEach(card => {
+
+          card.classList.add('active');
+
+          selectedPages.push(Number(card.dataset.page));
+
+        });
+
+        updateSelected();
+
+      });
+
+      // CLEAR
+      clearBtn.addEventListener('click', () => {
+
+        selectedPages = [];
+
+        document.querySelectorAll('.page-card').forEach(card => {
+          card.classList.remove('active');
+        });
+
+        updateSelected();
+
+      });
+
+      // MODES
+      extractModeBtn.addEventListener('click', () => {
+
+        mode = 'extract';
+
+        extractModeBtn.classList.add('active');
+        splitModeBtn.classList.remove('active');
+
+        selectedOutput.textContent =
+          'Select pages to extract';
+
+      });
+
+      splitModeBtn.addEventListener('click', () => {
+
+        mode = 'split';
+
+        splitModeBtn.classList.add('active');
+        extractModeBtn.classList.remove('active');
+
+        selectedOutput.textContent =
+          'Every page will download as separate PDF files';
+
+      });
+
+      // DOWNLOAD
+      downloadBtn.addEventListener('click', async () => {
+
+        if (!pdfDoc) return;
+
+        try {
+
+          downloadBtn.innerHTML =
+            '<i class="ph ph-spinner ph-spin"></i> Processing...';
+
+          // SPLIT ALL
+          if (mode === 'split') {
+
+            for (let i = 0; i < totalPages; i++) {
+
+              const newPdf = await PDFLib.PDFDocument.create();
+
+              const [copiedPage] =
+                await newPdf.copyPages(pdfDoc, [i]);
+
+              newPdf.addPage(copiedPage);
+
+              const pdfBytes = await newPdf.save();
+
+              const blob = new Blob([pdfBytes], {
+                type:'application/pdf'
+              });
+
+              const link = document.createElement('a');
+
+              link.href = URL.createObjectURL(blob);
+
+              link.download = `page_${i + 1}.pdf`;
+
+              link.click();
+
+            }
+
+          }
+
+          // EXTRACT SELECTED
+          else {
+
+            if (selectedPages.length === 0) {
+
+              alert('Select at least one page');
+              downloadBtn.innerHTML =
+                '<i class="ph ph-download-simple"></i> Download PDF';
+
+              return;
+
+            }
+
+            const newPdf = await PDFLib.PDFDocument.create();
+
+            const copiedPages =
+              await newPdf.copyPages(
+                pdfDoc,
+                selectedPages.map(p => p - 1)
+              );
+
+            copiedPages.forEach(page => {
+              newPdf.addPage(page);
+            });
+
+            const pdfBytes = await newPdf.save();
+
+            const blob = new Blob([pdfBytes], {
+              type:'application/pdf'
+            });
+
+            const link = document.createElement('a');
+
+            link.href = URL.createObjectURL(blob);
+
+            link.download = 'split_document.pdf';
+
+            link.click();
+
+          }
+
+          downloadBtn.innerHTML =
+            '<i class="ph ph-check"></i> Done!';
+
+          setTimeout(() => {
+
+            downloadBtn.innerHTML =
+              '<i class="ph ph-download-simple"></i> Download PDF';
+
+          }, 2000);
+
+        } catch (err) {
+
+          console.error(err);
+
+          alert('Error processing PDF');
+
+          downloadBtn.innerHTML =
+            '<i class="ph ph-download-simple"></i> Download PDF';
+
+        }
+
+      });
+
+    });
+  </script>
+
+</body>
+</html>

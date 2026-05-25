@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Merge PDF — MyDocer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <style>
+
+    .upload-area{
+      border:2px dashed rgba(255,255,255,.18);
+      border-radius:var(--radius-xl);
+      padding:60px 30px;
+      text-align:center;
+      cursor:pointer;
+      transition:.25s ease;
+      background:rgba(255,255,255,.03);
+    }
+
+    .upload-area:hover{
+      border-color:var(--primary);
+      background:rgba(147,51,234,.08);
+      transform:translateY(-2px);
+    }
+
+    .pdf-list{
+      margin-top:24px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .pdf-item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      padding:16px 18px;
+      transition:.2s ease;
+      cursor:grab;
+    }
+
+    .pdf-item:hover{
+      background:rgba(255,255,255,.06);
+    }
+
+    .pdf-left{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      overflow:hidden;
+    }
+
+    .pdf-icon{
+      width:48px;
+      height:48px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#ef4444,#dc2626);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-size:22px;
+      flex-shrink:0;
+    }
+
+    .pdf-name{
+      font-weight:600;
+      word-break:break-all;
+    }
+
+    .pdf-size{
+      font-size:13px;
+      color:var(--text-muted);
+      margin-top:4px;
+    }
+
+    .pdf-actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .dragging{
+      opacity:.5;
+      transform:scale(.98);
+    }
+
+  </style>
+
+</head>
+<body>
+
+  <!-- Ambient -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+    
+
+  <!-- Header -->
+  <section class="page-header container">
+
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color:var(--text-primary);">Merge PDF</span>
+    </div>
+
+    <h1>
+      Professional <span class="text-gradient">PDF</span> Merger
+    </h1>
+
+    <p>
+      Merge multiple PDF files into one document directly in your browser.
+      Drag and reorder files before merging.
+    </p>
+
+  </section>
+
+  <!-- Main -->
+  <main class="container">
+
+    <div class="glass-panel" style="padding:32px; max-width:900px; margin:auto;">
+
+      <!-- Upload -->
+      <div class="upload-area" id="upload-area">
+
+        <i class="ph-fill ph-file-pdf"
+           style="font-size:72px; color:var(--primary-light); margin-bottom:18px;">
+        </i>
+
+        <h2 style="margin-bottom:10px;">
+          Select PDF Files
+        </h2>
+
+        <p style="color:var(--text-muted);">
+          Upload multiple PDFs and drag to reorder them
+        </p>
+
+        <input
+          type="file"
+          id="pdf-upload"
+          accept="application/pdf"
+          multiple
+          hidden
+        >
+
+      </div>
+
+      <!-- File List -->
+      <div class="pdf-list" id="pdf-list"></div>
+
+      <!-- Buttons -->
+      <div class="flex gap-3 mt-5 flex-wrap">
+
+        <button
+          id="clear-btn"
+          class="btn-outline flex-1"
+          style="display:none;"
+        >
+          <i class="ph ph-trash"></i>
+          Clear
+        </button>
+
+        <button
+          id="merge-btn"
+          class="btn-primary flex-1"
+          style="display:none;"
+        >
+          <i class="ph ph-unite"></i>
+          Merge & Download PDF
+        </button>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  
+
+  <script src="script.js"></script>
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const uploadArea = document.getElementById('upload-area');
+      const pdfUpload = document.getElementById('pdf-upload');
+      const pdfList = document.getElementById('pdf-list');
+      const mergeBtn = document.getElementById('merge-btn');
+      const clearBtn = document.getElementById('clear-btn');
+
+      let selectedFiles = [];
+
+      // Upload Click
+      uploadArea.addEventListener('click', () => {
+        pdfUpload.click();
+      });
+
+      // Upload Files
+      pdfUpload.addEventListener('change', (e) => {
+
+        const files = Array.from(e.target.files);
+
+        if(files.length){
+
+          selectedFiles.push(...files);
+
+          renderFiles();
+
+        }
+
+      });
+
+      // Render Files
+      function renderFiles(){
+
+        pdfList.innerHTML = '';
+
+        selectedFiles.forEach((file, index) => {
+
+          const item = document.createElement('div');
+
+          item.className = 'pdf-item';
+          item.draggable = true;
+          item.dataset.index = index;
+
+          item.innerHTML = `
+
+            <div class="pdf-left">
+
+              <div class="pdf-icon">
+                <i class="ph-fill ph-file-pdf"></i>
+              </div>
+
+              <div>
+
+                <div class="pdf-name">
+                  ${file.name}
+                </div>
+
+                <div class="pdf-size">
+                  ${(file.size / 1024 / 1024).toFixed(2)} MB
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="pdf-actions">
+
+              <button
+                class="btn-danger btn-icon btn-sm remove-btn"
+                data-index="${index}"
+              >
+                <i class="ph ph-trash"></i>
+              </button>
+
+            </div>
+
+          `;
+
+          pdfList.appendChild(item);
+
+        });
+
+        attachEvents();
+
+        mergeBtn.style.display =
+          selectedFiles.length > 1 ? 'block' : 'none';
+
+        clearBtn.style.display =
+          selectedFiles.length ? 'block' : 'none';
+
+      }
+
+      // Drag Reorder
+      function attachEvents(){
+
+        const items = document.querySelectorAll('.pdf-item');
+
+        items.forEach(item => {
+
+          item.addEventListener('dragstart', () => {
+            item.classList.add('dragging');
+          });
+
+          item.addEventListener('dragend', () => {
+            item.classList.remove('dragging');
+          });
+
+        });
+
+        pdfList.addEventListener('dragover', e => {
+
+          e.preventDefault();
+
+          const dragging = document.querySelector('.dragging');
+
+          const afterElement = getDragAfterElement(pdfList, e.clientY);
+
+          if(afterElement == null){
+
+            pdfList.appendChild(dragging);
+
+          } else {
+
+            pdfList.insertBefore(dragging, afterElement);
+
+          }
+
+        });
+
+        pdfList.addEventListener('drop', () => {
+
+          const reordered = [];
+
+          document.querySelectorAll('.pdf-item').forEach(item => {
+
+            reordered.push(
+              selectedFiles[item.dataset.index]
+            );
+
+          });
+
+          selectedFiles = reordered;
+
+          renderFiles();
+
+        });
+
+        // Remove
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+
+          btn.onclick = () => {
+
+            const index = btn.dataset.index;
+
+            selectedFiles.splice(index, 1);
+
+            renderFiles();
+
+          };
+
+        });
+
+      }
+
+      // Drag Helper
+      function getDragAfterElement(container, y){
+
+        const draggableElements = [
+          ...container.querySelectorAll('.pdf-item:not(.dragging)')
+        ];
+
+        return draggableElements.reduce((closest, child) => {
+
+          const box = child.getBoundingClientRect();
+
+          const offset = y - box.top - box.height / 2;
+
+          if(offset < 0 && offset > closest.offset){
+
+            return {
+              offset: offset,
+              element: child
+            };
+
+          } else {
+
+            return closest;
+
+          }
+
+        }, {
+          offset: Number.NEGATIVE_INFINITY
+        }).element;
+
+      }
+
+      // Merge PDFs
+      mergeBtn.addEventListener('click', async () => {
+
+        try{
+
+          mergeBtn.innerHTML =
+            '<i class="ph ph-spinner ph-spin"></i> Merging...';
+
+          mergeBtn.disabled = true;
+
+          const mergedPdf = await PDFLib.PDFDocument.create();
+
+          for(const file of selectedFiles){
+
+            const bytes = await file.arrayBuffer();
+
+            const pdf = await PDFLib.PDFDocument.load(bytes);
+
+            const pages = await mergedPdf.copyPages(
+              pdf,
+              pdf.getPageIndices()
+            );
+
+            pages.forEach(page => mergedPdf.addPage(page));
+
+          }
+
+          const mergedBytes = await mergedPdf.save();
+
+          const blob = new Blob(
+            [mergedBytes],
+            { type:'application/pdf' }
+          );
+
+          const url = URL.createObjectURL(blob);
+
+          const link = document.createElement('a');
+
+          link.href = url;
+
+          link.download =
+            `merged_${Date.now()}.pdf`;
+
+          link.click();
+
+          URL.revokeObjectURL(url);
+
+          mergeBtn.innerHTML =
+            '<i class="ph ph-check"></i> Downloaded';
+
+          setTimeout(() => {
+
+            mergeBtn.innerHTML =
+              '<i class="ph ph-unite"></i> Merge & Download PDF';
+
+            mergeBtn.disabled = false;
+
+          }, 2000);
+
+        } catch(err){
+
+          console.error(err);
+
+          alert('Error merging PDF files.');
+
+          mergeBtn.innerHTML =
+            '<i class="ph ph-unite"></i> Merge & Download PDF';
+
+          mergeBtn.disabled = false;
+
+        }
+
+      });
+
+      // Clear
+      clearBtn.addEventListener('click', () => {
+
+        selectedFiles = [];
+
+        renderFiles();
+
+      });
+
+      // Mobile Nav
+      document.getElementById('navToggle')
+      .addEventListener('click', () => {
+
+        document.getElementById('navLinks')
+        .classList.toggle('active');
+
+      });
+
+    });
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Media Downloader - MyDocer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  
+
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyDocer. Crafted with <span style="color: var(--primary)">&#9829;</span> for productivity.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .platforms {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .platform-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: var(--transition-normal);
+    }
+    .platform-card:hover, .platform-card.active {
+      background: rgba(147, 51, 234, 0.1);
+      border-color: var(--primary);
+    }
+    .platform-card i {
+      font-size: 24px;
+    }
+    .platform-card.yt i { color: #ff0000; }
+    .platform-card.ig i { color: #e1306c; }
+    .platform-card.fb i { color: #1877f2; }
+    .platform-card.pi i { color: #bd081c; }
+    
+    .download-area {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .search-box {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .search-box .input-field {
+      flex-grow: 1;
+      height: 56px;
+      font-size: 18px;
+    }
+    .search-box .btn-primary {
+      height: 56px;
+      padding: 0 32px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
+        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="ph ph-list"></i>
+      </button>
+    </div>
+  </nav>
+
+    
+
+  <main class="container tools-section" style="min-height: 80vh;">
+    <div style="text-align: center; margin-bottom: 40px;">
+      <h1 class="section-title" style="justify-content: center;"><i class="ph-fill ph-download-simple text-gradient"></i> Media Downloader</h1>
+      <p style="color: var(--text-muted); font-size: 18px;">Download videos and images from your favorite platforms</p>
+    </div>
+
+    <div class="glass-card download-area">
+      
+      <div class="platforms" id="platform-tabs">
+        <div class="platform-card yt active" data-platform="youtube">
+          <i class="ph-fill ph-youtube-logo"></i> YouTube
+        </div>
+        <div class="platform-card ig" data-platform="instagram">
+          <i class="ph-fill ph-instagram-logo"></i> Instagram
+        </div>
+        <div class="platform-card fb" data-platform="facebook">
+          <i class="ph-fill ph-facebook-logo"></i> Facebook
+        </div>
+        <div class="platform-card pi" data-platform="pinterest">
+          <i class="ph-fill ph-pinterest-logo"></i> Pinterest
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" class="input-field" placeholder="Paste YouTube link here..." id="link-input">
+        <button class="btn-primary" onclick="alert('This is a static UI demo. Backend integration required for actual downloading.')">
+          Download <i class="ph ph-arrow-down"></i>
+        </button>
+      </div>
+      
+      <div style="padding: 40px; background: rgba(0,0,0,0.2); border-radius: var(--radius-md); border: 1px dashed rgba(255,255,255,0.1);">
+        <i class="ph ph-video-camera" style="font-size: 48px; color: var(--text-muted); margin-bottom: 16px;"></i>
+        <p style="color: var(--text-muted);">Paste a link above to fetch media details</p>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabs = document.querySelectorAll('.platform-card');
+      const input = document.getElementById('link-input');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const platform = tab.getAttribute('data-platform');
+          input.placeholder = `Paste ${platform.charAt(0).toUpperCase() + platform.slice(1)} link here...`;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
