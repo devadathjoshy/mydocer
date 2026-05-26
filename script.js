@@ -330,6 +330,64 @@ function searchTools() {
   });
 }
 
+/* ============================================
+   Trending Tools System
+============================================ */
+
+function trackToolUsage(name, link, icon) {
+  let toolStats = JSON.parse(localStorage.getItem('toolStats')) || {};
+
+  if (!toolStats[link]) {
+    toolStats[link] = {
+      name,
+      link,
+      icon,
+      count: 0
+    };
+  }
+
+  toolStats[link].count++;
+
+  localStorage.setItem('toolStats', JSON.stringify(toolStats));
+}
+
+function renderTrendingTools() {
+  const container = document.getElementById('trendingTools');
+  if (!container) return;
+
+  const toolStats = JSON.parse(localStorage.getItem('toolStats')) || {};
+
+  const sortedTools = Object.values(toolStats)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+
+  if (sortedTools.length === 0) {
+    container.innerHTML = `
+      <div class="trending-empty">
+        Your most used tools will appear here
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = sortedTools.map((tool, index) => `
+    <a href="${tool.link}" class="trending-card">
+      <div class="trend-rank">#${index + 1}</div>
+
+      <div class="trend-main">
+        <i class="${tool.icon}"></i>
+
+        <div>
+          <h3>${tool.name}</h3>
+          <p>${tool.count} opens</p>
+        </div>
+      </div>
+    </a>
+  `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', renderTrendingTools);
+
 const cmd = document.getElementById("commandPalette");
 const cmdInput = document.getElementById("cmdInput");
 const cmdItems = document.querySelectorAll(".cmd-item");
@@ -369,4 +427,29 @@ cmdItems.forEach(item => {
   item.addEventListener("click", () => {
     window.location.href = item.dataset.link;
   });
+});
+
+/* ============================================
+   Auto Track Tool Clicks
+============================================ */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  document.querySelectorAll('.tool-card').forEach(card => {
+
+    const link = card.getAttribute('href') || card.dataset.link;
+    const titleEl = card.querySelector('.tool-card-title');
+    const iconEl = card.querySelector('i');
+
+    if (!titleEl) return;
+
+    const name = titleEl.innerText.trim();
+    const icon = iconEl ? iconEl.className : 'ph ph-toolbox';
+
+    card.addEventListener('click', () => {
+      trackToolUsage(name, link, icon);
+    });
+
+  });
+
 });

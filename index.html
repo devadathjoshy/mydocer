@@ -30,28 +30,91 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <!-- Navigation -->
-  <nav class="navbar" id="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="nav-logo">
-        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
-        <span>My<span class="text-gradient">Docer</span></span>
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+
+    <a href="index.html"
+       class="nav-logo"
+       onclick="trackToolUsage(
+         'Dashboard',
+         'index.html',
+         'ph ph-squares-four'
+       )">
+      <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
+
+      <span>
+        My<span class="text-gradient">Docer</span>
+      </span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+
+      <a href="index.html"
+         class="nav-link"
+         id="nav-link-dashboard"
+         onclick="trackToolUsage(
+           'Dashboard',
+           'index.html',
+           'ph ph-squares-four'
+         )">
+         Dashboard
       </a>
 
-      <div class="nav-links" id="navLinks">
-        <a href="index.html" class="nav-link" id="nav-link-dashboard">Dashboard</a>
-        <a href="pdf-tools.html" class="nav-link" id="nav-link-pdf">PDF Tools</a>
-        <a href="qr-generator.html" class="nav-link" id="nav-link-qr">QR Code</a>
-        <a href="invoice.html" class="nav-link" id="nav-link-invoice">Invoice</a>
-        <a href="social-media-downloader.html" class="nav-link" id="nav-link-downloader">Downloader</a>
-      </div>
+      <a href="pdf-tools.html"
+         class="nav-link"
+         id="nav-link-pdf"
+         onclick="trackToolUsage(
+           'PDF Tools',
+           'pdf-tools.html',
+           'ph ph-file-pdf'
+         )">
+         PDF Tools
+      </a>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
-        <i class="ph ph-list"></i>
-      </button>
+      <a href="qr-generator.html"
+         class="nav-link"
+         id="nav-link-qr"
+         onclick="trackToolUsage(
+           'QR Generator',
+           'qr-generator.html',
+           'ph ph-qr-code'
+         )">
+         QR Code
+      </a>
+
+      <a href="invoice.html"
+         class="nav-link"
+         id="nav-link-invoice"
+         onclick="trackToolUsage(
+           'Invoice Generator',
+           'invoice.html',
+           'ph ph-receipt'
+         )">
+         Invoice
+      </a>
+
+      <a href="social-media-downloader.html"
+         class="nav-link"
+         id="nav-link-downloader"
+         onclick="trackToolUsage(
+           'Social Media Downloader',
+           'social-media-downloader.html',
+           'ph ph-download-simple'
+         )">
+         Downloader
+      </a>
+
     </div>
-  </nav>
 
+    <button class="nav-toggle"
+            id="navToggle"
+            aria-label="Toggle navigation">
+      <i class="ph ph-list"></i>
+    </button>
+
+  </div>
+</nav>
   
 
   <!-- Hero Section -->
@@ -118,6 +181,17 @@
       onkeyup="searchTools()"
     />
   </div>
+</section>
+
+<section class="trending-section animate-in">
+  <div class="section-title-row">
+    <h2>Trending Tools</h2>
+    <span class="section-subtitle">
+      Most used tools on your device
+    </span>
+  </div>
+
+  <div class="trending-tools" id="trendingTools"></div>
 </section>
 
   <!-- Tools Grid Section -->
