@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>AI Background Remover — MyDocer</title>
+
+  <meta
+    name="description"
+    content="Remove image backgrounds instantly with AI-powered client-side precision. 100% free, runs entirely in your browser."
+  />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Background Remover -->
+  <script src="https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.2/dist/bundle.js"></script>
+
+  <style>
+    .checkered-bg {
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.05) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      border: 1px dashed rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Ambient Background -->
+  <div class="ambient-background">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-container">
+
+      <a href="index.html" class="nav-logo">
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img" />
+        <span>My<span class="text-gradient">Docer</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="pdf-tools.html" class="nav-link">PDF Tools</a>
+        <a href="qr-generator.html" class="nav-link">QR Code</a>
+        <a href="invoice.html" class="nav-link">Invoice</a>
+        <a href="social-media-downloader.html" class="nav-link">Downloader</a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle">
+        <i class="ph ph-list"></i>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <section class="tool-section container">
+
+      <div class="tool-layout">
+
+        <!-- LEFT SIDE -->
+        <aside class="tool-sidebar">
+
+          <div class="tool-card">
+
+            <h3 class="tool-heading">
+              <i class="ph-bold ph-eraser"></i>
+              Image Upload
+            </h3>
+
+            <!-- Upload -->
+            <div class="upload-zone" id="upload-zone">
+
+              <i class="ph ph-cloud-arrow-up upload-icon"></i>
+
+              <p class="upload-title">
+                Drag and drop your image here
+              </p>
+
+              <p class="upload-subtitle">
+                PNG, JPG, JPEG, WebP (Max 15MB)
+              </p>
+
+              <input
+                type="file"
+                id="image-input"
+                accept="image/png, image/jpeg, image/webp"
+                hidden
+              />
+            </div>
+
+            <!-- Processing -->
+            <div id="processing-card" class="processing-card hidden">
+
+              <div class="processing-header">
+                <div class="spinner" id="loading-spinner"></div>
+
+                <h4 id="status-title">
+                  Loading AI environment...
+                </h4>
+              </div>
+
+              <p id="status-desc" class="processing-description">
+                Initializing neural network...
+              </p>
+
+              <div class="progress-bar">
+                <div
+                  id="processing-progress"
+                  class="progress-fill"
+                ></div>
+              </div>
+
+              <div class="progress-info">
+                <span id="stage-name">Loading:</span>
+                <span id="progress-percentage">0%</span>
+              </div>
+
+            </div>
+
+            <!-- Download -->
+            <div id="remover-options" class="download-section hidden">
+
+              <div class="file-info-card">
+
+                <div class="file-icon">
+                  <i class="ph-bold ph-info"></i>
+                </div>
+
+                <div class="file-details">
+                  <h4 id="info-name">image.png</h4>
+                  <p id="info-meta">
+                    Background removed successfully
+                  </p>
+                </div>
+
+              </div>
+
+              <button id="download-btn" class="btn-primary full-width">
+                <i class="ph-bold ph-download-simple"></i>
+                Download PNG
+              </button>
+
+            </div>
+
+          </div>
+
+        </aside>
+
+        <!-- RIGHT SIDE -->
+        <section class="preview-section">
+
+          <div class="tool-card preview-card">
+
+            <h3 class="tool-heading">
+              <i class="ph-bold ph-eye"></i>
+              Alpha Preview
+            </h3>
+
+            <div class="preview-box checkered-bg">
+
+              <!-- Placeholder -->
+              <div
+                class="preview-placeholder"
+                id="preview-placeholder"
+              >
+                <i class="ph ph-eraser"></i>
+
+                <p>
+                  Select an image to isolate the subject.
+                </p>
+              </div>
+
+              <!-- Result -->
+              <div
+                id="preview-container"
+                class="preview-container hidden"
+              >
+                <img
+                  id="preview-img"
+                  class="preview-image"
+                />
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+
+    <div class="container footer-inner">
+
+      <div class="footer-brand">
+        <img
+          src="images/logo.png"
+          alt="MyDocer Logo"
+          class="footer-logo-img"
+        />
+
+        <span>
+          My<span class="text-gradient">Docer</span>
+        </span>
+      </div>
+
+      <p class="footer-copy">
+        © 2026 MyDocer. Crafted with
+        <span style="color: var(--primary)">♥</span>
+        for productivity.
+      </p>
+
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+
+    </div>
+
+  </footer>
+
+  <!-- Main Script -->
+  <script src="script.js"></script>
+
+</body>
+</html>
