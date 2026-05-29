@@ -2,71 +2,45 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-  <title>AI Background Remover — MyDocer</title>
-
-  <meta
-    name="description"
-    content="Remove image backgrounds instantly with AI-powered client-side precision. 100% free, runs entirely in your browser."
-  />
+  <title>Image To Link — MyDocer</title>
 
   <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <!-- Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
   <!-- Main CSS -->
   <link rel="stylesheet" href="style.css" />
-
-  <!-- Background Remover -->
-  <script src="https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.2/dist/bundle.js"></script>
-
-  <style>
-    .checkered-bg {
-      background-image:
-        linear-gradient(45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.05) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.05) 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-      border: 1px dashed rgba(255,255,255,0.1);
-    }
-  </style>
 </head>
 
 <body>
 
-  <!-- Ambient Background -->
-  <div class="ambient-background">
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
-    <div class="ambient-orb orb-3"></div>
+  <!-- Ambient -->
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
   </div>
 
   <!-- Navbar -->
   <nav class="navbar" id="navbar">
-    <div class="container nav-container">
+
+    <div class="container nav-inner">
 
       <a href="index.html" class="nav-logo">
-        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img" />
+        <img src="images/logo.png" alt="MyDocer Logo" class="logo-img">
         <span>My<span class="text-gradient">Docer</span></span>
       </a>
 
       <div class="nav-links" id="navLinks">
         <a href="index.html" class="nav-link">Dashboard</a>
-        <a href="pdf-tools.html" class="nav-link">PDF Tools</a>
-        <a href="qr-generator.html" class="nav-link">QR Code</a>
-        <a href="invoice.html" class="nav-link">Invoice</a>
-        <a href="social-media-downloader.html" class="nav-link">Downloader</a>
+        <a href="image-to-link.html" class="nav-link active">Image To Link</a>
       </div>
 
       <button class="nav-toggle" id="navToggle">
@@ -74,148 +48,167 @@
       </button>
 
     </div>
+
   </nav>
 
-  <!-- Main Content -->
-  <main class="main-content">
+  <!-- Header -->
+  <section class="page-header container">
 
-    <section class="tool-section container">
+    <div class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="sep">/</span>
+      <span style="color: var(--text-primary);">Image To Link</span>
+    </div>
 
-      <div class="tool-layout">
+    <h1>
+      Instant <span class="text-gradient">Image To Link</span>
+    </h1>
 
-        <!-- LEFT SIDE -->
-        <aside class="tool-sidebar">
+    <p>
+      Upload your image and instantly generate image links,
+      HTML embed code and open image preview.
+    </p>
 
-          <div class="tool-card">
+  </section>
 
-            <h3 class="tool-heading">
-              <i class="ph-bold ph-eraser"></i>
-              Image Upload
-            </h3>
+  <!-- Main -->
+  <main class="container">
 
-            <!-- Upload -->
-            <div class="upload-zone" id="upload-zone">
+    <div class="tool-layout">
 
-              <i class="ph ph-cloud-arrow-up upload-icon"></i>
+      <!-- Left -->
+      <div class="tool-controls">
 
-              <p class="upload-title">
-                Drag and drop your image here
-              </p>
+        <h3 class="flex items-center gap-2 mb-4">
+          <i class="ph-bold ph-image" style="color: var(--primary-light);"></i>
+          Upload Image
+        </h3>
 
-              <p class="upload-subtitle">
-                PNG, JPG, JPEG, WebP (Max 15MB)
-              </p>
+        <!-- Upload -->
+        <div class="upload-zone">
 
-              <input
-                type="file"
-                id="image-input"
-                accept="image/png, image/jpeg, image/webp"
-                hidden
-              />
-            </div>
+          <div class="upload-zone-icon">
+            <i class="ph-bold ph-upload-simple"></i>
+          </div>
 
-            <!-- Processing -->
-            <div id="processing-card" class="processing-card hidden">
+          <div class="upload-zone-text">
+            Click to Upload Image
+          </div>
 
-              <div class="processing-header">
-                <div class="spinner" id="loading-spinner"></div>
+          <div class="upload-zone-hint">
+            PNG, JPG, WEBP supported
+          </div>
 
-                <h4 id="status-title">
-                  Loading AI environment...
-                </h4>
-              </div>
+          <input type="file" id="imageInput" accept="image/*">
 
-              <p id="status-desc" class="processing-description">
-                Initializing neural network...
-              </p>
+        </div>
 
-              <div class="progress-bar">
-                <div
-                  id="processing-progress"
-                  class="progress-fill"
-                ></div>
-              </div>
+        <!-- Image Link -->
+        <div class="form-group mt-6">
 
-              <div class="progress-info">
-                <span id="stage-name">Loading:</span>
-                <span id="progress-percentage">0%</span>
-              </div>
+          <label class="form-label">
+            Image Link
+          </label>
 
-            </div>
+          <div class="form-inline">
 
-            <!-- Download -->
-            <div id="remover-options" class="download-section hidden">
+            <input
+              type="text"
+              id="imageLink"
+              class="form-input"
+              readonly
+              placeholder="Image link will appear here"
+            >
 
-              <div class="file-info-card">
-
-                <div class="file-icon">
-                  <i class="ph-bold ph-info"></i>
-                </div>
-
-                <div class="file-details">
-                  <h4 id="info-name">image.png</h4>
-                  <p id="info-meta">
-                    Background removed successfully
-                  </p>
-                </div>
-
-              </div>
-
-              <button id="download-btn" class="btn-primary full-width">
-                <i class="ph-bold ph-download-simple"></i>
-                Download PNG
-              </button>
-
-            </div>
+            <button class="btn-primary" id="copyImageBtn">
+              <i class="ph ph-copy"></i>
+            </button>
 
           </div>
 
-        </aside>
+        </div>
 
-        <!-- RIGHT SIDE -->
-        <section class="preview-section">
+        <!-- HTML Link -->
+        <div class="form-group mt-4">
 
-          <div class="tool-card preview-card">
+          <label class="form-label">
+            HTML Embed Code
+          </label>
 
-            <h3 class="tool-heading">
-              <i class="ph-bold ph-eye"></i>
-              Alpha Preview
-            </h3>
+          <div class="form-inline">
 
-            <div class="preview-box checkered-bg">
+            <input
+              type="text"
+              id="htmlLink"
+              class="form-input"
+              readonly
+              placeholder="HTML code will appear here"
+            >
 
-              <!-- Placeholder -->
-              <div
-                class="preview-placeholder"
-                id="preview-placeholder"
-              >
-                <i class="ph ph-eraser"></i>
-
-                <p>
-                  Select an image to isolate the subject.
-                </p>
-              </div>
-
-              <!-- Result -->
-              <div
-                id="preview-container"
-                class="preview-container hidden"
-              >
-                <img
-                  id="preview-img"
-                  class="preview-image"
-                />
-              </div>
-
-            </div>
+            <button class="btn-primary" id="copyHtmlBtn">
+              <i class="ph ph-copy"></i>
+            </button>
 
           </div>
 
-        </section>
+        </div>
+
+        <!-- Open Button -->
+        <button class="btn-primary btn-block mt-6" id="openBtn">
+
+          <i class="ph-bold ph-arrow-square-out"></i>
+          Open Image
+
+        </button>
 
       </div>
 
-    </section>
+      <!-- Right -->
+      <div class="tool-preview flex-col">
+
+        <h3 class="flex items-center gap-2 mb-4">
+          <i class="ph-bold ph-image-square" style="color: var(--primary-light);"></i>
+          Preview
+        </h3>
+
+        <div
+          class="glass-panel flex items-center justify-center"
+          style="
+            min-height: 350px;
+            width: 100%;
+            background: rgba(0,0,0,0.25);
+          "
+        >
+
+          <img
+            id="previewImage"
+            src=""
+            alt="Preview"
+            style="
+              max-width: 100%;
+              border-radius: 20px;
+              display: none;
+            "
+          >
+
+          <div
+            id="emptyState"
+            class="tool-preview-placeholder"
+          >
+
+            <i class="ph-bold ph-image"></i>
+
+            <p>
+              Upload an image to preview
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
 
   </main>
 
@@ -225,34 +218,112 @@
     <div class="container footer-inner">
 
       <div class="footer-brand">
-        <img
-          src="images/logo.png"
-          alt="MyDocer Logo"
-          class="footer-logo-img"
-        />
-
-        <span>
-          My<span class="text-gradient">Docer</span>
-        </span>
+        <img src="images/logo.png" alt="MyDocer Logo" class="footer-logo-img">
+        <span>My<span class="text-gradient">Docer</span></span>
       </div>
 
       <p class="footer-copy">
-        © 2026 MyDocer. Crafted with
-        <span style="color: var(--primary)">♥</span>
-        for productivity.
+        &copy; 2026 MyDocer.
       </p>
-
-      <div class="footer-links">
-        <a href="#">Privacy</a>
-        <a href="#">Terms</a>
-        <a href="#">Contact</a>
-      </div>
 
     </div>
 
   </footer>
 
-  <!-- Main Script -->
+  <!-- Script -->
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Elements
+      const imageInput = document.getElementById('imageInput');
+      const previewImage = document.getElementById('previewImage');
+      const emptyState = document.getElementById('emptyState');
+
+      const imageLink = document.getElementById('imageLink');
+      const htmlLink = document.getElementById('htmlLink');
+
+      const copyImageBtn = document.getElementById('copyImageBtn');
+      const copyHtmlBtn = document.getElementById('copyHtmlBtn');
+
+      const openBtn = document.getElementById('openBtn');
+
+      let currentImageURL = '';
+
+      // Upload
+      imageInput.addEventListener('change', (e) => {
+
+        const file = e.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+
+          currentImageURL = event.target.result;
+
+          previewImage.src = currentImageURL;
+
+          previewImage.style.display = 'block';
+
+          emptyState.style.display = 'none';
+
+          imageLink.value = currentImageURL;
+
+          htmlLink.value =
+            `<img src="${currentImageURL}" alt="image">`;
+
+        };
+
+        reader.readAsDataURL(file);
+
+      });
+
+      // Copy Image Link
+      copyImageBtn.addEventListener('click', async () => {
+
+        if (!imageLink.value) return;
+
+        await navigator.clipboard.writeText(imageLink.value);
+
+        alert('Image link copied!');
+
+      });
+
+      // Copy HTML
+      copyHtmlBtn.addEventListener('click', async () => {
+
+        if (!htmlLink.value) return;
+
+        await navigator.clipboard.writeText(htmlLink.value);
+
+        alert('HTML code copied!');
+
+      });
+
+      // Open Image
+      openBtn.addEventListener('click', () => {
+
+        if (!currentImageURL) return;
+
+        window.open(currentImageURL, '_blank');
+
+      });
+
+      // Mobile Nav
+      const navToggle = document.getElementById('navToggle');
+      const navLinks = document.getElementById('navLinks');
+
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+
+    });
+
+  </script>
+
+  <!-- Shared JS -->
   <script src="script.js"></script>
 
 </body>
