@@ -1867,10 +1867,12 @@ div,
    30. Premium Logo & Branding Styles
    ============================================ */
 .logo-img {
-  height: 46px;
-  width: auto;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
-  display: none;
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 10px;
   transition: transform var(--transition-fast) var(--ease), filter var(--transition-fast) var(--ease);
   filter: drop-shadow(0 2px 8px rgba(147, 51, 234, 0.15));
 }
@@ -1882,10 +1884,12 @@ div,
 }
 
 .footer-logo-img {
-  height: 34px;
-  width: auto;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
-  display: none;
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 8px;
   transition: transform var(--transition-fast) var(--ease);
 }
 
@@ -2012,6 +2016,7 @@ div,
   }
 
   .logo-img {
+    width: 36px;
     height: 36px; /* Perfect balance on compact mobile screens */
   }
 
@@ -2102,6 +2107,7 @@ div,
   }
 
   .logo-img {
+    width: 34px;
     height: 34px;
   }
 
@@ -2583,4 +2589,3 @@ div,
     0 10px 30px rgba(124, 92, 255, 0.22),
     inset 0 1px 0 rgba(255,255,255,0.08);
 }
-
