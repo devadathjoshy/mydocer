@@ -3,8 +3,43 @@
    Navigation, Animations & Utilities
    ============================================ */
 
+// ── Immediate Theme Initialization ──
+(function() {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'light' && document.body) {
+    document.body.classList.add('light-mode');
+  }
+})();
+
 // ── Auto Highlight Active Page Link ──
 document.addEventListener('DOMContentLoaded', () => {
+
+  const navInner = document.querySelector('.nav-inner');
+  if (navInner) {
+    const themeBtn = document.createElement('button');
+    themeBtn.className = 'theme-toggle-btn';
+    themeBtn.id = 'themeToggle';
+    themeBtn.innerHTML = document.body.classList.contains('light-mode') 
+      ? '<i class="ph-bold ph-moon"></i>' 
+      : '<i class="ph-bold ph-sun"></i>';
+      
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+      const isLight = document.body.classList.contains('light-mode');
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+      themeBtn.innerHTML = isLight 
+        ? '<i class="ph-bold ph-moon"></i>' 
+        : '<i class="ph-bold ph-sun"></i>';
+    });
+
+    const navToggle = document.getElementById('navToggle') || document.querySelector('.menu-toggle');
+    if (navToggle) {
+      navInner.insertBefore(themeBtn, navToggle);
+    } else {
+      navInner.appendChild(themeBtn);
+    }
+  }
+
   const footer = document.querySelector('.footer');
   if (footer && footer.nextElementSibling) {
     document.body.appendChild(footer);
@@ -108,22 +143,29 @@ const observerOptions = {
   rootMargin: '0px 0px -40px 0px'
 };
 
-const animationObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = '1';
-      entry.target.style.transform = 'translateY(0) scale(1)';
-      animationObserver.unobserve(entry.target);
-    }
-  });
-}, observerOptions);
+if ('IntersectionObserver' in window) {
+  const animationObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0) scale(1)';
+        animationObserver.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
 
-document.querySelectorAll('.animate-in').forEach((el, index) => {
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(24px) scale(0.97)';
-  el.style.transition = `opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.04}s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.04}s`;
-  animationObserver.observe(el);
-});
+  document.querySelectorAll('.animate-in').forEach((el, index) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px) scale(0.97)';
+    el.style.transition = `opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.04}s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.04}s`;
+    animationObserver.observe(el);
+  });
+} else {
+  document.querySelectorAll('.animate-in').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'none';
+  });
+}
 
 // ── Tab System ──
 function initTabs() {
@@ -295,7 +337,10 @@ function formatFileSize(bytes) {
 }
 
 function searchTools() {
-  const input = document.getElementById("toolSearch").value.toLowerCase();
+  const searchInput = document.getElementById("toolSearch");
+  if (!searchInput) return;
+
+  const input = searchInput.value.toLowerCase();
   const cards = document.querySelectorAll(".tool-card");
 
   // Get active tab suite category (if any) to fall back gracefully
@@ -331,125 +376,321 @@ function searchTools() {
 }
 
 /* ============================================
-   Trending Tools System
+   Trending & Recent Tools System
 ============================================ */
 
-function trackToolUsage(name, link, icon) {
-  let toolStats = JSON.parse(localStorage.getItem('toolStats')) || {};
+const toolMetadata = {
+  'qr-generator.html': { name: 'QR Generator', icon: 'ph ph-qr-code' },
+  'invoice.html': { name: 'Invoice Generator', icon: 'ph ph-receipt' },
+  'resume-builder.html': { name: 'Resume Builder', icon: 'ph ph-identification-card' },
+  'image-to-link.html': { name: 'Image to Link', icon: 'ph ph-link-simple' },
+  'merge-pdf.html': { name: 'Merge PDF', icon: 'ph ph-git-merge' },
+  'split-pdf.html': { name: 'Split PDF', icon: 'ph ph-scissors' },
+  'compress-pdf.html': { name: 'Compress PDF', icon: 'ph ph-file-zip' },
+  'image-to-pdf.html': { name: 'Image to PDF', icon: 'ph ph-image' },
+  'watermark-pdf.html': { name: 'Add Watermark', icon: 'ph ph-drop' },
+  'rotate-pdf.html': { name: 'Rotate PDF', icon: 'ph ph-arrows-clockwise' },
+  'pdf-to-word.html': { name: 'PDF to Word', icon: 'ph ph-file-doc' },
+  'word-to-pdf.html': { name: 'Word to PDF', icon: 'ph ph-file-pdf' },
+  'pdf-to-image.html': { name: 'PDF to Image', icon: 'ph ph-images' },
+  'edit-pdf.html': { name: 'Edit PDF', icon: 'ph ph-pencil-simple' },
+  'ocr-pdf.html': { name: 'OCR PDF', icon: 'ph ph-text-aa' },
+  'protect-pdf.html': { name: 'Protect PDF', icon: 'ph ph-lock-key' },
+  'link-in-bio.html': { name: 'Link In Bio', icon: 'ph ph-link-simple' },
+  'image-compressor.html': { name: 'Image Compressor', icon: 'ph ph-file-image' },
+  'background-remover.html': { name: 'Background Remover', icon: 'ph ph-eraser' },
+  'password-generator.html': { name: 'Password Generator', icon: 'ph ph-key' },
+  'image-resizer.html': { name: 'Image Resizer', icon: 'ph ph-resize' },
+  'image-upscaler.html': { name: 'Image Upscaler', icon: 'ph ph-magnifying-glass-plus' },
+  'image-converter.html': { name: 'Image Format Converter', icon: 'ph ph-swap' },
+  'barcode-generator.html': { name: 'Barcode Generator', icon: 'ph ph-barcode' }
+};
 
-  if (!toolStats[link]) {
-    toolStats[link] = {
-      name,
-      link,
-      icon,
-      count: 0
-    };
+const defaultTrendingTools = [
+  { name: 'Compress PDF', link: 'compress-pdf.html', icon: 'ph ph-file-zip', count: 12 },
+  { name: 'QR Generator', link: 'qr-generator.html', icon: 'ph ph-qr-code', count: 9 },
+  { name: 'Invoice Generator', link: 'invoice.html', icon: 'ph ph-receipt', count: 7 },
+  { name: 'Image Compressor', link: 'image-compressor.html', icon: 'ph ph-file-image', count: 5 }
+];
+
+const quickAccessLimit = 4;
+
+let appMemory = {};
+let currentUser = null;
+
+// Use local storage on static hosts where no backend API is configured.
+async function initMemory() {
+  updateAuthUI();
+
+  if (typeof refreshQuickAccess === 'function') {
+    refreshQuickAccess();
   }
-
-  toolStats[link].count++;
-
-  localStorage.setItem('toolStats', JSON.stringify(toolStats));
 }
 
-function renderTrendingTools() {
-  const container = document.getElementById('trendingTools');
+function updateAuthUI() {
+  const navLinks = document.getElementById('navLinks') || document.getElementById('nav-links');
+  if (!navLinks) return;
+  
+  // Remove existing auth button if any
+  const existingBtn = navLinks.querySelector('.auth-nav-btn');
+  if (existingBtn) existingBtn.remove();
+
+  if (!document.querySelector('a[href="login.html"]')) return;
+  
+  const authBtn = document.createElement('a');
+  authBtn.className = 'nav-link auth-nav-btn';
+  
+  if (currentUser) {
+    authBtn.innerHTML = '<i class="ph ph-sign-out"></i> Logout (' + currentUser.username + ')';
+    authBtn.style.color = '#ef4444';
+    authBtn.href = '#';
+    authBtn.onclick = async (e) => {
+      e.preventDefault();
+      currentUser = null;
+      showToast('Logged out successfully', 'success');
+      updateAuthUI();
+    };
+  } else {
+    authBtn.href = 'login.html';
+    authBtn.innerHTML = '<i class="ph ph-user"></i> Sign In / Up';
+    // Style it slightly differently to stand out
+    authBtn.style.border = '1px solid rgba(255,255,255,0.2)';
+    authBtn.style.borderRadius = '8px';
+    authBtn.style.padding = '6px 12px';
+  }
+  
+  navLinks.appendChild(authBtn);
+}
+
+// Call initMemory as early as possible
+initMemory();
+
+function readStoredValue(key, fallback) {
+  try {
+    if (appMemory[key] !== undefined) {
+      return appMemory[key];
+    }
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStoredValue(key, value) {
+  try {
+    appMemory[key] = value;
+    localStorage.setItem(key, JSON.stringify(value));
+    
+  } catch {
+    // Storage can be unavailable in some private browsing contexts.
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function normalizeTool(name, link, icon, count = 0) {
+  const cleanLink = String(link || '').trim();
+  const metadata = toolMetadata[cleanLink] || {};
+
+  return {
+    name: String(name || metadata.name || 'Untitled Tool').trim(),
+    link: cleanLink,
+    icon: String(icon || metadata.icon || 'ph ph-toolbox').trim(),
+    count: Number.isFinite(Number(count)) ? Number(count) : 0
+  };
+}
+
+function getQuickAccessCard(tool, options = {}) {
+  const safeTool = normalizeTool(tool.name, tool.link, tool.icon, tool.count);
+  const rank = options.rank
+    ? `<span class="trend-rank-badge">#${options.rank}</span>`
+    : '';
+  const meta = options.meta || '';
+
+  return `
+    <a href="${escapeHtml(safeTool.link)}"
+       class="quick-access-card js-tool-track"
+       data-tool-name="${escapeHtml(safeTool.name)}"
+       data-tool-link="${escapeHtml(safeTool.link)}"
+       data-tool-icon="${escapeHtml(safeTool.icon)}">
+      <div class="quick-access-card-left">
+        ${rank}
+        <div class="quick-access-card-icon"><i class="${escapeHtml(safeTool.icon)}"></i></div>
+        <div class="quick-access-card-info">
+          <div class="quick-access-card-title">${escapeHtml(safeTool.name)}</div>
+          <div class="quick-access-card-meta">${escapeHtml(meta)}</div>
+        </div>
+      </div>
+      <div class="quick-access-card-btn"><i class="ph ph-arrow-right"></i></div>
+    </a>
+  `;
+}
+
+function refreshQuickAccess() {
+  renderRecentTools();
+  renderTrendingTools();
+}
+
+function trackToolInteraction(name, link, icon) {
+  trackToolUsage(name, link, icon);
+  trackRecentTool(name, link, icon);
+}
+
+// ── Track Tool Usage Count ──
+function trackToolUsage(name, link, icon) {
+  const tool = normalizeTool(name, link, icon);
+  if (!tool.link) return;
+
+  const toolStats = readStoredValue('toolStats', {});
+  const previousTool = toolStats[tool.link] || {};
+  const previousCount = Number(previousTool.count) || 0;
+
+  toolStats[tool.link] = {
+    ...previousTool,
+    ...tool,
+    count: previousCount + 1
+  };
+
+  writeStoredValue('toolStats', toolStats);
+
+  if (document.getElementById('trendingToolsList')) {
+    renderTrendingTools();
+  }
+}
+
+// ── Track Recent Tool Visits ──
+function trackRecentTool(name, link, icon) {
+  const tool = normalizeTool(name, link, icon);
+  if (!tool.link) return;
+
+  let recentTools = readStoredValue('recentTools', []);
+  recentTools = recentTools
+    .filter(recentTool => recentTool && recentTool.link && recentTool.link !== tool.link)
+    .map(recentTool => normalizeTool(recentTool.name, recentTool.link, recentTool.icon));
+
+  recentTools.unshift(tool);
+  recentTools = recentTools.slice(0, quickAccessLimit);
+
+  writeStoredValue('recentTools', recentTools);
+
+  if (document.getElementById('recentToolsList')) {
+    renderRecentTools();
+  }
+}
+
+// ── Render Recent Tools ──
+function renderRecentTools() {
+  const container = document.getElementById('recentToolsList');
   if (!container) return;
 
-  const toolStats = JSON.parse(localStorage.getItem('toolStats')) || {};
+  const recentTools = readStoredValue('recentTools', [])
+    .filter(tool => tool && tool.link)
+    .map(tool => normalizeTool(tool.name, tool.link, tool.icon))
+    .slice(0, quickAccessLimit);
 
-  const sortedTools = Object.values(toolStats)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6);
-
-  if (sortedTools.length === 0) {
+  if (recentTools.length === 0) {
     container.innerHTML = `
-      <div class="trending-empty">
-        Your most used tools will appear here
+      <div class="quick-access-empty">
+        No recently used tools yet. Click a tool to get started!
       </div>
     `;
     return;
   }
 
-  container.innerHTML = sortedTools.map((tool, index) => `
-    <a href="${tool.link}" class="trending-card">
-      <div class="trend-rank">#${index + 1}</div>
-
-      <div class="trend-main">
-        <i class="${tool.icon}"></i>
-
-        <div>
-          <h3>${tool.name}</h3>
-          <p>${tool.count} opens</p>
-        </div>
-      </div>
-    </a>
-  `).join('');
+  container.innerHTML = recentTools
+    .map(tool => getQuickAccessCard(tool))
+    .join('');
 }
 
-document.addEventListener('DOMContentLoaded', renderTrendingTools);
+// ── Render Trending Tools ──
+function renderTrendingTools() {
+  const container = document.getElementById('trendingToolsList');
+  if (!container) return;
 
-const cmd = document.getElementById("commandPalette");
-const cmdInput = document.getElementById("cmdInput");
-const cmdItems = document.querySelectorAll(".cmd-item");
+  const toolStats = readStoredValue('toolStats', {});
+  
+  // Sort user clicked tools
+  let sortedTools = Object.values(toolStats)
+    .filter(tool => tool && tool.link)
+    .map(tool => normalizeTool(tool.name, tool.link, tool.icon, tool.count))
+    .sort((a, b) => b.count - a.count);
 
-// Open / Close with Ctrl + K
-document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey && e.key === "k") {
-    e.preventDefault();
-    cmd.classList.remove("hidden");
-    cmdInput.focus();
+  // Fill up with defaults if less than 4 tracked
+  let finalTrending = [...sortedTools];
+  const trackedLinks = new Set(finalTrending.map(t => t.link));
+  
+  for (let defaultTool of defaultTrendingTools) {
+    if (finalTrending.length >= quickAccessLimit) break;
+    if (!trackedLinks.has(defaultTool.link)) {
+      finalTrending.push(defaultTool);
+      trackedLinks.add(defaultTool.link);
+    }
   }
 
-  if (e.key === "Escape") {
-    cmd.classList.add("hidden");
-  }
-});
+  finalTrending = finalTrending.slice(0, quickAccessLimit);
 
-// Click outside closes
-cmd.addEventListener("click", (e) => {
-  if (e.target === cmd) {
-    cmd.classList.add("hidden");
-  }
-});
-
-// Filter tools
-function filterCmd() {
-  const value = cmdInput.value.toLowerCase();
-
-  cmdItems.forEach(item => {
-    const text = item.innerText.toLowerCase();
-    item.style.display = text.includes(value) ? "block" : "none";
-  });
+  container.innerHTML = finalTrending
+    .map((tool, index) => getQuickAccessCard(tool, {
+      rank: index + 1,
+    }))
+    .join('');
 }
-
-// Click navigation
-cmdItems.forEach(item => {
-  item.addEventListener("click", () => {
-    window.location.href = item.dataset.link;
-  });
-});
 
 /* ============================================
    Auto Track Tool Clicks
 ============================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
+  refreshQuickAccess();
 
-  document.querySelectorAll('.tool-card').forEach(card => {
+  document.querySelectorAll('.tool-card a[href]').forEach(anchor => {
+    const card = anchor.closest('.tool-card');
+    if (!card) return;
 
-    const link = card.getAttribute('href') || card.dataset.link;
+    const link = anchor.getAttribute('href');
     const titleEl = card.querySelector('.tool-card-title');
     const iconEl = card.querySelector('i');
 
-    if (!titleEl) return;
+    if (!titleEl || !link) return;
 
     const name = titleEl.innerText.trim();
     const icon = iconEl ? iconEl.className : 'ph ph-toolbox';
 
-    card.addEventListener('click', () => {
-      trackToolUsage(name, link, icon);
+    anchor.addEventListener('click', () => {
+      trackToolInteraction(name, link, icon);
     });
 
   });
 
+  document.addEventListener('click', event => {
+    const trackedLink = event.target.closest('.js-tool-track');
+    if (!trackedLink) return;
+
+    trackToolInteraction(
+      trackedLink.dataset.toolName,
+      trackedLink.dataset.toolLink || trackedLink.getAttribute('href'),
+      trackedLink.dataset.toolIcon
+    );
+  });
+
+});
+
+window.addEventListener('load', () => {
+  const loader = document.getElementById('preloader');
+  if (!loader) return;
+
+  loader.classList.add('hide');
+
+  setTimeout(() => {
+    loader.remove();
+  }, 500);
 });
